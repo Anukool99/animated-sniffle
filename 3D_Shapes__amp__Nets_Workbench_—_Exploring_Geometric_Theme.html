@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>3D Shapes &amp; Nets Workbench — Exploring Geometric Themes</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Bauhaus Palette */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #137333;
+      --on-positive: #ffffff;
+      --warning: #9a7300;
+      --focus: #0055ff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* 3D Net Face Tokens */
+      --face-cream: #faf6ee;
+      --face-yellow: #ffd633;
+      --face-blue: #2970ff;
+      --face-red: #e6483b;
+      --face-ochre: #e5ad24;
+      --face-stone: #dfd9ce;
+      --face-error: #d93025;
+      --stage-floor: #ebe5da;
+      --stage-grid: #c9c3b8;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Type scale (tool form, pushed bold for Bauhaus display) */
+      --display-size: clamp(2.125rem, 1.35rem + 2.5vw, 3.375rem);
+      --headline-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Bauhaus Hero Header */
+    .hero-header {
+      border-top: var(--space-sm) solid var(--tertiary);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-topline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .kicker-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--border-medium);
+    }
+    .progress-tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-medium);
+      background: var(--surface-container-low);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+      max-width: 18ch;
+    }
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+    }
+    .hero-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+    }
+
+    /* Bauhaus Block Container */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+    .block-flush {
+      padding: 0;
+    }
+    .block-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    /* Primary Workbench Layout (Asymmetric 1.65 : 1) */
+    .workbench-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .stage-col, .controls-col {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* 3D Stage Card */
+    .stage-card {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+    }
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-high);
+      border-bottom: var(--border-thick);
+    }
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .toolbar-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+
+    /* Bauhaus Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      box-shadow: var(--offset-shadow-sm);
+      transition: transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn-sm {
+      border: var(--border-medium);
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      box-shadow: none;
+    }
+    .btn-primary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: none;
+    }
+    .btn-sm:active:not(:disabled) {
+      transform: translate(1px, 1px);
+    }
+    .btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-sm.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Three.js Viewport */
+    .canvas-wrap {
+      position: relative;
+      min-height: 440px;
+      height: clamp(440px, 52vh, 560px);
+      background: var(--background);
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-wrap:active {
+      cursor: grabbing;
+    }
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .canvas-zoom-rail {
+      position: absolute;
+      right: var(--space-md);
+      bottom: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      z-index: 4;
+    }
+    .canvas-hint {
+      position: absolute;
+      left: var(--space-md);
+      top: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--border-medium);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Status Footer of Stage */
+    .stage-status {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-top: var(--border-thick);
+    }
+    .stage-title-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .stage-solid-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.02em;
+    }
+    .status-badge {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-badge.valid {
+      background: var(--positive);
+      color: var(--on-positive);
+    }
+    .status-badge.invalid {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .status-badge.neutral {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    /* 2D Blueprint Panel */
+    .blueprint-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .panel-heading {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+    }
+    .panel-subhead {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.015em;
+    }
+    .blueprint-canvas-box {
+      background: var(--background);
+      border: var(--border-medium);
+      padding: var(--space-md);
+      display: grid;
+      place-items: center;
+      min-height: 240px;
+    }
+    .blueprint-svg {
+      width: 100%;
+      max-width: 580px;
+      height: auto;
+      max-height: 260px;
+      display: block;
+    }
+    .blueprint-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 18px;
+      height: 4px;
+      background: var(--outline);
+      display: inline-block;
+    }
+    .legend-swatch.dashed {
+      background: transparent;
+      border-top: 3px dashed var(--tertiary);
+    }
+    .legend-swatch.path {
+      background: var(--secondary);
+      height: 4px;
+    }
+
+    /* Variant / 11-Net Gallery */
+    .variant-section {
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--border-thick);
+    }
+    .variant-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .variant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: var(--space-sm);
+    }
+    .variant-card {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-xs);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      text-align: left;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .variant-card:hover {
+      background: var(--surface-container-high);
+      transform: translate(-1px, -1px);
+    }
+    .variant-card.is-active {
+      background: var(--primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .variant-card-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .variant-thumb {
+      width: 100%;
+      height: 62px;
+      display: block;
+    }
+
+    /* Shape Selector Grid */
+    .shape-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .shape-btn {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: left;
+      padding: var(--space-sm);
+      border: var(--border-medium);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 54px;
+      transition: transform var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .shape-btn:hover {
+      background: var(--surface-container-high);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .shape-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-shadow-sm);
+    }
+    .shape-num {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: 2px 6px;
+      border-radius: var(--rounded);
+      font-variant-numeric: tabular-nums;
+    }
+    .shape-btn-text {
+      display: grid;
+      line-height: 1.15;
+    }
+    .shape-btn-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.9375rem;
+    }
+    .shape-btn-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .shape-btn.is-active .shape-btn-meta {
+      color: var(--on-primary-container);
+    }
+
+    /* Fold & Parameter Controls */
+    .control-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .input-row {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .input-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .slider-number-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 84px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 36px;
+      accent-color: var(--tertiary);
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--body-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--border-thick);
+      border-radius: 0;
+    }
+    input[type="number"]:focus-visible {
+      border-bottom-color: var(--tertiary);
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .param-box {
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .callout-note {
+      background: var(--surface-container-high);
+      border-left: 5px solid var(--tertiary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+    .callout-note.error-note {
+      border-left-color: var(--error);
+      color: var(--error);
+      font-weight: 600;
+    }
+
+    /* Key Figures Grid */
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .figure-tile {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+    }
+    .figure-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.75rem;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      margin-top: var(--space-xs);
+    }
+    .figure-caption {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+    }
+
+    /* Section Openings */
+    .section-open {
+      --accent: var(--secondary);
+      border-top: var(--space-sm) solid var(--accent);
+      padding-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .section-open.accent-yellow {
+      --accent: var(--primary-container);
+    }
+    .section-open.accent-blue {
+      --accent: var(--tertiary);
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+    }
+    .section-desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+
+    /* Section 2: Projections & n-gon Generalization */
+    .explore-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .profile-cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .profile-card {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-sm);
+      text-align: center;
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .profile-svg {
+      width: 100%;
+      height: 84px;
+      display: block;
+    }
+    .ngon-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .ngon-card {
+      border: var(--border-medium);
+      background: var(--background);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .ngon-svg {
+      width: 100%;
+      height: 120px;
+      display: block;
+    }
+    .formula-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      border-top: var(--border-medium);
+      padding-top: var(--space-sm);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section 3: Reference Matrix Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--border-thick);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    thead th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--surface-container-high);
+      border-bottom: var(--border-thick);
+      padding: var(--space-md);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    tbody tr.is-current-row {
+      background: var(--primary-container);
+    }
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .divider {
+      border-top: var(--rule-heavy);
+      margin-block: var(--space-md);
+    }
+
+    .footer-credit {
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 960px) {
+      .workbench-grid,
+      .explore-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .block {
+        padding: var(--space-md);
+      }
+      .shape-grid,
+      .ngon-compare,
+      .profile-cards {
+        grid-template-columns: 1fr;
+      }
+      .canvas-wrap {
+        min-height: 360px;
+        height: 380px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="hero-topline">
+        <span class="kicker">Chapter 4 · Exploring Geometric Themes</span>
+        <span class="progress-tag" id="explored-counter">Explored: 1 / 10 Solids</span>
+      </div>
+      <h1 class="title">3D <mark>Shapes &amp; Nets</mark> Workbench</h1>
+      <p class="hero-lede">
+        Unfold, fold, and orbit every key solid from Chapter 4—from all 11 cube nets and the ant-and-laddu cuboid geodesic to cylinders, cones, octahedrons, dodecahedrons, and why a sphere cannot lie flat.
+      </p>
+    </header>
+
+    <!-- Main Interactive Simulator Workbench -->
+    <section class="workbench-grid" aria-label="Interactive 3D Solid and Net Simulator">
+      <!-- Left Column: 3D Stage + Synchronized 2D Net Blueprint -->
+      <div class="stage-col">
+        <div class="block block-flush stage-card">
+          <!-- Stage Camera & Render Toolbar -->
+          <div class="stage-toolbar">
+            <div class="toolbar-group" role="group" aria-label="Camera Viewpoints">
+              <span class="toolbar-label">View</span>
+              <button type="button" class="btn btn-sm is-active" id="cam-3d" onclick="setCameraView('perspective')">3D</button>
+              <button type="button" class="btn btn-sm" id="cam-iso" onclick="setCameraView('isometric')">Isometric</button>
+              <button type="button" class="btn btn-sm" id="cam-front" onclick="setCameraView('front')">Front</button>
+              <button type="button" class="btn btn-sm" id="cam-top" onclick="setCameraView('top')">Top</button>
+              <button type="button" class="btn btn-sm" id="cam-side" onclick="setCameraView('side')">Side</button>
+            </div>
+            <div class="toolbar-group" role="group" aria-label="Visual Modes">
+              <button type="button" class="btn btn-sm is-active" id="mode-solid" onclick="setRenderMode('solid')">Solid</button>
+              <button type="button" class="btn btn-sm" id="mode-glass" onclick="setRenderMode('glass')">Glass</button>
+              <button type="button" class="btn btn-sm" id="mode-wire" onclick="setRenderMode('wire')">Wire</button>
+              <button type="button" class="btn btn-sm" id="btn-autorotate" onclick="toggleAutoRotate()">Spin</button>
+              <button type="button" class="btn btn-sm is-active" id="btn-grid" onclick="toggleGroundGrid()">Grid</button>
+            </div>
+          </div>
+
+          <!-- Three.js Canvas Stage -->
+          <div class="canvas-wrap" id="three-stage">
+            <div class="canvas-hint" id="canvas-hint">Drag to orbit · Scroll to zoom</div>
+            <div class="canvas-zoom-rail">
+              <button type="button" class="btn btn-sm" aria-label="Zoom In" onclick="zoomCamera(-0.8)">+</button>
+              <button type="button" class="btn btn-sm" aria-label="Zoom Out" onclick="zoomCamera(0.8)">−</button>
+              <button type="button" class="btn btn-sm" aria-label="Reset View" onclick="setCameraView('perspective')">Reset</button>
+            </div>
+          </div>
+
+          <!-- Stage Status Footer -->
+          <div class="stage-status">
+            <div class="stage-title-group">
+              <span class="stage-solid-name" id="stage-solid-title">Cube — Net #1 (Cross)</span>
+              <span class="status-badge valid" id="stage-validity-badge">Valid Net · Folds Cleanly</span>
+            </div>
+            <span class="status-badge neutral" id="stage-fold-badge">Fold: 65%</span>
+          </div>
+        </div>
+
+        <!-- Synchronized 2D Net Blueprint & Sub-Net Gallery -->
+        <div class="block" id="blueprint-panel">
+          <div class="blueprint-header">
+            <div>
+              <span class="kicker">2D Unfolded Blueprint</span>
+              <h2 class="panel-heading" id="blueprint-title" style="margin-top: var(--space-xs);">Cube Net Schematic</h2>
+            </div>
+            <span class="progress-tag" id="blueprint-measure-tag">6 Squares · 90° Hinges</span>
+          </div>
+
+          <div class="blueprint-canvas-box">
+            <svg id="blueprint-svg" class="blueprint-svg" viewBox="0 0 560 280" role="img" aria-label="2D unfolded net schematic"></svg>
+          </div>
+
+          <div class="blueprint-legend">
+            <span class="legend-item"><span class="legend-swatch"></span> Cut Perimeter</span>
+            <span class="legend-item"><span class="legend-swatch dashed"></span> Fold Hinge</span>
+            <span class="legend-item" id="legend-path-item" style="display: none;"><span class="legend-swatch path"></span> Ant-to-Laddu Path</span>
+          </div>
+
+          <!-- Dynamic Net Variant Gallery (Cube 11 + Puzzles / Tetrahedron / Octahedron) -->
+          <div class="variant-section" id="variant-section">
+            <div class="variant-tabs" id="variant-tabs"></div>
+            <div class="variant-grid" id="variant-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Shape Selector + Fold Controls + Live Math Properties -->
+      <div class="controls-col">
+        <!-- 10 Chapter Shapes Selector -->
+        <div class="block">
+          <span class="kicker">01 · Select Chapter Solid</span>
+          <div class="shape-grid" id="shape-selector-grid"></div>
+        </div>
+
+        <!-- Fold Controls & Dynamic Parameters -->
+        <div class="block block-yellow">
+          <div class="control-stack">
+            <div class="input-row">
+              <label class="input-label" for="fold-slider">
+                <span>Fold Progress (0% Flat → 100% Solid)</span>
+                <span id="fold-angle-readout">58.5°</span>
+              </label>
+              <div class="slider-number-pair">
+                <input type="range" id="fold-slider" min="0" max="100" step="1" value="65" oninput="syncFoldFromSlider(this.value)">
+                <input type="number" id="fold-number" min="0" max="100" step="1" value="65" aria-label="Fold Percentage" oninput="syncFoldFromNumber(this.value)">
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button type="button" class="btn" id="btn-play-fold" onclick="togglePlayFold()">Play Fold</button>
+              <button type="button" class="btn" onclick="snapFold(0)">Unfold 0%</button>
+              <button type="button" class="btn" onclick="snapFold(100)">Fold 100%</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Context-Specific Dimension & Chapter Experiment Panel -->
+        <div class="block" id="dynamic-params-panel">
+          <span class="kicker">02 · Dimensions &amp; Chapter Experiments</span>
+          <div id="dynamic-params-body" style="margin-top: var(--space-md);"></div>
+        </div>
+
+        <!-- Live Topology & Key Figures -->
+        <div class="block">
+          <span class="kicker">03 · Geometry &amp; Euler Check</span>
+          <div class="figures-grid">
+            <div class="figure-tile">
+              <div class="figure-label">Faces (F)</div>
+              <div class="figure-value" id="fig-faces">6</div>
+              <div class="figure-caption" id="fig-faces-note">Congruent squares</div>
+            </div>
+            <div class="figure-tile">
+              <div class="figure-label">Edges (E)</div>
+              <div class="figure-value" id="fig-edges">12</div>
+              <div class="figure-caption" id="fig-edges-note">Equal length</div>
+            </div>
+            <div class="figure-tile">
+              <div class="figure-label">Vertices (V)</div>
+              <div class="figure-value" id="fig-vertices">8</div>
+              <div class="figure-caption" id="fig-vertices-note">3 faces per corner</div>
+            </div>
+            <div class="figure-tile">
+              <div class="figure-label">Known Nets</div>
+              <div class="figure-value" id="fig-nets">11</div>
+              <div class="figure-caption" id="fig-nets-note">Up to flip &amp; rotation</div>
+            </div>
+          </div>
+
+          <div class="callout-note" id="euler-callout" style="margin-top: var(--space-md);">
+            Euler’s Formula: <strong>F − E + V = 6 − 12 + 8 = 2</strong>. Dihedral fold angle: <strong>90.0°</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Projections, Viewpoint Profiles & n-Sided Prism/Pyramid Rules -->
+    <section class="section-open" aria-label="Projections and General Polygon Rules">
+      <div>
+        <span class="kicker">Section 4.2 · Visualising &amp; Projecting Solids</span>
+        <h2 class="section-title" style="margin-top: var(--space-xs);">Viewpoint Profiles &amp; n-Sided Polygon Rules</h2>
+        <p class="section-desc">
+          Compare the three orthographic silhouettes of the selected solid, and test how faces, edges, and vertices scale for any n-sided prism or pyramid.
+        </p>
+      </div>
+
+      <div class="explore-grid">
+        <!-- Left: Live Orthographic Profiles of Active Solid -->
+        <div class="block">
+          <span class="kicker kicker-yellow">Orthographic Projections</span>
+          <h3 class="panel-subhead" id="profile-solid-heading" style="margin-top: var(--space-sm);">Front, Top &amp; Side Profiles: Cube</h3>
+          <p style="margin: var(--space-xs) 0 0; color: var(--on-surface-variant); font-size: 0.9375rem;" id="profile-puzzle-note">
+            Every orthographic view of a cube is a square; tilting it onto one corner vertex produces a regular hexagon isometric projection.
+          </p>
+
+          <div class="profile-cards">
+            <div class="profile-card">
+              <span class="figure-label">Front View</span>
+              <svg id="svg-profile-front" class="profile-svg" viewBox="0 0 120 90" aria-hidden="true"></svg>
+              <span class="figure-caption" id="cap-profile-front">Square</span>
+            </div>
+            <div class="profile-card">
+              <span class="figure-label">Top View</span>
+              <svg id="svg-profile-top" class="profile-svg" viewBox="0 0 120 90" aria-hidden="true"></svg>
+              <span class="figure-caption" id="cap-profile-top">Square</span>
+            </div>
+            <div class="profile-card">
+              <span class="figure-label">Side View</span>
+              <svg id="svg-profile-side" class="profile-svg" viewBox="0 0 120 90" aria-hidden="true"></svg>
+              <span class="figure-caption" id="cap-profile-side">Square</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: General n-Sided Prism & Pyramid Calculator -->
+        <div class="block">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="kicker">Generalization · Prisms &amp; Pyramids</span>
+            <button type="button" class="btn btn-sm" onclick="setNgonSides(10)">Load Chapter n = 10</button>
+          </div>
+          <h3 class="panel-subhead" style="margin-top: var(--space-sm);">If the base polygon has <span id="ngon-n-heading">10</span> sides…</h3>
+
+          <div class="input-row" style="margin-top: var(--space-sm);">
+            <label class="input-label" for="ngon-slider">
+              <span>Base Polygon Sides (n)</span>
+              <span id="ngon-name-label">Decagon (n = 10)</span>
+            </label>
+            <div class="slider-number-pair">
+              <input type="range" id="ngon-slider" min="3" max="12" step="1" value="10" oninput="syncNgonFromSlider(this.value)">
+              <input type="number" id="ngon-number" min="3" max="12" step="1" value="10" aria-label="Polygon Sides" oninput="syncNgonFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="ngon-compare">
+            <div class="ngon-card">
+              <div class="figure-label" id="prism-title-label">10-Sided Prism</div>
+              <svg id="svg-ngon-prism" class="ngon-svg" viewBox="0 0 180 120" aria-hidden="true"></svg>
+              <div class="formula-strip">
+                <div>
+                  <div class="figure-label">Faces</div>
+                  <strong id="prism-f">12</strong>
+                  <div class="figure-caption">n + 2</div>
+                </div>
+                <div>
+                  <div class="figure-label">Edges</div>
+                  <strong id="prism-e">30</strong>
+                  <div class="figure-caption">3n</div>
+                </div>
+                <div>
+                  <div class="figure-label">Vertices</div>
+                  <strong id="prism-v">20</strong>
+                  <div class="figure-caption">2n</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ngon-card">
+              <div class="figure-label" id="pyramid-title-label">10-Sided Pyramid</div>
+              <svg id="svg-ngon-pyramid" class="ngon-svg" viewBox="0 0 180 120" aria-hidden="true"></svg>
+              <div class="formula-strip">
+                <div>
+                  <div class="figure-label">Faces</div>
+                  <strong id="pyramid-f">11</strong>
+                  <div class="figure-caption">n + 1</div>
+                </div>
+                <div>
+                  <div class="figure-label">Edges</div>
+                  <strong id="pyramid-e">20</strong>
+                  <div class="figure-caption">2n</div>
+                </div>
+                <div>
+                  <div class="figure-label">Vertices</div>
+                  <strong id="pyramid-v">11</strong>
+                  <div class="figure-caption">n + 1</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Complete Chapter Reference Matrix -->
+    <section class="section-open accent-yellow" aria-label="Chapter 4 Shapes and Nets Reference Table">
+      <div>
+        <span class="kicker">Complete Reference</span>
+        <h2 class="section-title" style="margin-top: var(--space-xs);">All 10 Chapter Solids &amp; Their Net Counts</h2>
+        <p class="section-desc">
+          Select any row to load that solid directly into the 3D folding workbench above.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Solid</th>
+              <th class="num-col">Faces</th>
+              <th class="num-col">Edges</th>
+              <th class="num-col">Vertices</th>
+              <th class="num-col">Fold Angle</th>
+              <th class="num-col">Distinct Nets</th>
+              <th>Net Composition</th>
+              <th>Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="reference-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer-credit">
+      <span>Source: Chapter 4, Exploring Some Geometric Themes (NCERT Class 8 Mathematics).</span>
+      <span>Interactive 3D Hinged Nets · Built with Three.js</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. TOKEN READER & CHAPTER DATASET
+    // =========================================================================
+    function cssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    const SHAPE_CATALOG = [
+      {
+        id: 'cube',
+        num: '01',
+        name: 'Cube',
+        meta: '6 squares · 11 nets',
+        faces: '6',
+        edges: '12',
+        vertices: '8',
+        netsCount: '11',
+        foldAngleDeg: '90.0°',
+        composition: `6 congruent squares`,
+        facesNote: `Congruent squares`,
+        edgesNote: `All 12 equal`,
+        verticesNote: `3 squares per corner`,
+        netsNote: `Up to rotation & flip`,
+        eulerText: `Euler’s Formula: <strong>F − E + V = 6 − 12 + 8 = 2</strong>. Every adjacent face folds <strong>90.0°</strong>.`,
+        profiles: { front: 'Square', top: 'Square', side: 'Square' },
+        profileNote: `Every orthographic view of an axis-aligned cube is a square; balancing it on one corner vertex yields a regular hexagon isometric projection.`
+      },
+      {
+        id: 'cuboid',
+        num: '02',
+        name: 'Cuboid',
+        meta: 'L × W × H · Ant Path',
+        faces: '6',
+        edges: '12',
+        vertices: '8',
+        netsCount: '54*',
+        foldAngleDeg: '90.0°',
+        composition: `3 pairs of rectangles`,
+        facesNote: `Opposite pairs congruent`,
+        edgesNote: `4×L, 4×W, 4×H`,
+        verticesNote: `3 rectangles per corner`,
+        netsNote: `Up to 54 distinct (general L≠W≠H)`,
+        eulerText: `Euler’s Formula: <strong>F − E + V = 6 − 12 + 8 = 2</strong>. Unfolding reveals the <strong>shortest surface path</strong> between ant &amp; laddu.`,
+        profiles: { front: 'Rectangle (L×H)', top: 'Rectangle (L×W)', side: 'Rectangle (W×H)' },
+        profileNote: `Each orthographic view shows two of the three dimensions (L, W, H). Different unfoldings turn 3D surface walks into straight Euclidean segments.`
+      },
+      {
+        id: 'tetrahedron',
+        num: '03',
+        name: 'Tetrahedron',
+        meta: '4 triangles · 2 nets',
+        faces: '4',
+        edges: '6',
+        vertices: '4',
+        netsCount: '2',
+        foldAngleDeg: '109.5°',
+        composition: `4 equilateral triangles`,
+        facesNote: `Equilateral triangles`,
+        edgesNote: `All 6 equal`,
+        verticesNote: `3 triangles per corner`,
+        netsNote: `Only 2 valid nets exist`,
+        eulerText: `Euler’s Formula: <strong>F − E + V = 4 − 6 + 4 = 2</strong>. Dihedral angle is 70.53°, so hinges fold <strong>109.47°</strong>.`,
+        profiles: { front: 'Triangle', top: 'Triangle (star)', side: 'Triangle' },
+        profileNote: `A regular tetrahedron is a triangular pyramid whose 4 faces are all congruent equilateral triangles.`
+      },
+      {
+        id: 'square_pyramid',
+        num: '04',
+        name: 'Sq. Pyramid',
+        meta: '1 sq + 4 tri',
+        faces: '5',
+        edges: '8',
+        vertices: '5',
+        netsCount: '8',
+        foldAngleDeg: '125.3°*',
+        composition: `1 square + 4 isosceles triangles`,
+        facesNote: `1 square base + 4 triangles`,
+        edgesNote: `4 base + 4 slant`,
+        verticesNote: `4 base + 1 apex`,
+        netsNote: `8 distinct edge-to-edge nets`,
+        eulerText: `Euler’s Formula: <strong>F − E + V = 5 − 8 + 5 = 2</strong>. For n=4 base: F=n+1, E=2n, V=n+1.`,
+        profiles: { front: 'Triangle', top: 'Square (diagonals)', side: 'Triangle' },
+        profileNote: `Front and side silhouettes are isosceles triangles; looking directly down from the apex gives a square.`
+      },
+      {
+        id: 'triangular_prism',
+        num: '05',
+        name: 'Tri. Prism',
+        meta: '2 tri + 3 rect',
+        faces: '5',
+        edges: '9',
+        vertices: '6',
+        netsCount: '9',
+        foldAngleDeg: '90° / 120°',
+        composition: `2 triangles + 3 rectangles`,
+        facesNote: `2 congruent bases + 3 sides`,
+        edgesNote: `6 base + 3 lateral`,
+        verticesNote: `3 per triangular end`,
+        netsNote: `9 distinct nets`,
+        eulerText: `Euler’s Formula: <strong>F − E + V = 5 − 9 + 6 = 2</strong>. Rectangular sides fold <strong>120°</strong>; triangle caps fold <strong>90°</strong>.`,
+        profiles: { front: 'Triangle', top: 'Rectangle', side: 'Rectangle' },
+        profileNote: `Matches the chapter’s visualization prompt: a solid with a rectangular profile from one viewpoint and a triangular profile from another.`
+      },
+      {
+        id: 'cylinder',
+        num: '06',
+        name: 'Cylinder',
+        meta: '2πr × h + 2 circles',
+        faces: '3*',
+        edges: '2*',
+        vertices: '0',
+        netsCount: '∞ (cut)',
+        foldAngleDeg: 'Curved (360°)',
+        composition: `1 rectangle (2πr × h) + 2 circles`,
+        facesNote: `2 flat circles + 1 curved surface`,
+        edgesNote: `2 circular rims`,
+        verticesNote: `No corners`,
+        netsNote: `Slit along height to unroll`,
+        eulerText: `Curved solid: unrolling a cylinder of radius <strong>r</strong> and height <strong>h</strong> gives a rectangle of width <strong>2πr</strong> and height <strong>h</strong>.`,
+        profiles: { front: 'Rectangle', top: 'Circle', side: 'Rectangle' },
+        profileNote: `Matches the chapter’s visualization prompt: a rectangular profile from the front/side and a circular profile from above.`
+      },
+      {
+        id: 'cone',
+        num: '07',
+        name: 'Cone',
+        meta: 'Sector l + circle',
+        faces: '2*',
+        edges: '1*',
+        vertices: '1',
+        netsCount: '1 family',
+        foldAngleDeg: 'Curved',
+        composition: `1 circular sector (radius l) + 1 circle`,
+        facesNote: `1 circular base + 1 curved cone`,
+        edgesNote: `1 circular rim`,
+        verticesNote: `1 apex (O)`,
+        netsNote: `Slit along slant line l`,
+        eulerText: `Every base rim point stays distance <strong>l</strong> from apex <strong>O</strong>, so unrolling forms a circular sector with arc length <strong>2πr</strong>.`,
+        profiles: { front: 'Triangle', top: 'Circle', side: 'Triangle' },
+        profileNote: `Matches the chapter’s visualization prompt: a circular profile from top/bottom and a triangular profile from the front/side.`
+      },
+      {
+        id: 'octahedron',
+        num: '08',
+        name: 'Octahedron',
+        meta: '8 triangles · 11 nets',
+        faces: '8',
+        edges: '12',
+        vertices: '6',
+        netsCount: '11',
+        foldAngleDeg: '70.5°',
+        composition: `8 equilateral triangles`,
+        facesNote: `2 square pyramids joined`,
+        edgesNote: `All 12 equal`,
+        verticesNote: `4 triangles per vertex`,
+        netsNote: `11 distinct nets (same as cube!)`,
+        eulerText: `Euler’s Formula: <strong>F − E + V = 8 − 12 + 6 = 2</strong>. Dihedral angle 109.47°, so hinges fold <strong>70.53°</strong>.`,
+        profiles: { front: 'Diamond / Rhombus', top: 'Square (4-tri)', side: 'Diamond / Rhombus' },
+        profileNote: `Formed by joining two square pyramids at their square bases. Like the cube, it has exactly 11 distinct nets.`
+      },
+      {
+        id: 'dodecahedron',
+        num: '09',
+        name: 'Dodecahedron',
+        meta: '12 pentagons · 43,380',
+        faces: '12',
+        edges: '30',
+        vertices: '20',
+        netsCount: '43,380',
+        foldAngleDeg: '63.4°',
+        composition: `12 regular pentagons`,
+        facesNote: `Regular pentagons`,
+        edgesNote: `30 equal edges`,
+        verticesNote: `3 pentagons per vertex`,
+        netsNote: `Exactly 43,380 valid nets!`,
+        eulerText: `Euler’s Formula: <strong>F − E + V = 12 − 30 + 20 = 2</strong>. Dihedral angle 116.57°, so hinges fold <strong>63.43°</strong>.`,
+        profiles: { front: 'Decagonal Outline', top: 'Pentagon / Decagon', side: 'Decagonal Outline' },
+        profileNote: `A Platonic solid whose 12 faces are all regular pentagons. Mathematicians proved it has 43,380 distinct flat nets.`
+      },
+      {
+        id: 'sphere',
+        num: '10',
+        name: 'Sphere',
+        meta: 'No exact flat net',
+        faces: '1 curved',
+        edges: '0',
+        vertices: '0',
+        netsCount: '0 (Impossible)',
+        foldAngleDeg: 'N/A',
+        composition: `Cannot unfold without gaps/overlaps`,
+        facesNote: `Constant positive curvature`,
+        edgesNote: `No sharp creases`,
+        verticesNote: `No corners`,
+        netsNote: `Flat paper cannot wrap wrinkle-free`,
+        eulerText: `<strong>Gaussian Curvature Experiment:</strong> Flat paper has zero curvature, while a sphere curves in two directions at once—causing <strong>gaps</strong> or <strong>wrinkles</strong>.`,
+        profiles: { front: 'Circle', top: 'Circle', side: 'Circle' },
+        profileNote: `Every orthographic projection of a sphere is a circle. Its double curvature explains why world maps distort areas or split into gores.`
+      }
+    ];
+
+    // All 11 Valid Cube Nets + 6 Chapter "Figure It Out" Candidate Puzzles
+    const CUBE_VALID_NETS = [
+      { id: 'c1', label: '#1 Cross (Fig. 4.1)', family: '1-4-1', valid: true, coords: [[0,0],[0,1],[0,-1],[0,-2],[-1,0],[1,0]] },
+      { id: 'c2', label: '#2 T-Net', family: '1-4-1', valid: true, coords: [[0,0],[0,1],[0,-1],[0,-2],[-1,1],[1,1]] },
+      { id: 'c3', label: '#3 Offset A', family: '1-4-1', valid: true, coords: [[0,0],[0,1],[0,-1],[0,-2],[-1,0],[1,1]] },
+      { id: 'c4', label: '#4 Offset B', family: '1-4-1', valid: true, coords: [[0,0],[0,1],[0,-1],[0,-2],[-1,0],[1,-1]] },
+      { id: 'c5', label: '#5 Offset C', family: '1-4-1', valid: true, coords: [[0,0],[0,1],[0,-1],[0,-2],[-1,1],[1,-1]] },
+      { id: 'c6', label: '#6 Offset D', family: '1-4-1', valid: true, coords: [[0,0],[0,1],[0,-1],[0,-2],[-1,1],[1,-2]] },
+      { id: 'c7', label: '#7 2-3-1 A', family: '2-3-1', valid: true, coords: [[0,0],[0,1],[0,-1],[-1,1],[-1,2],[1,0]] },
+      { id: 'c8', label: '#8 2-3-1 B', family: '2-3-1', valid: true, coords: [[0,0],[0,1],[0,-1],[-1,1],[-1,2],[1,-1]] },
+      { id: 'c9', label: '#9 2-3-1 C', family: '2-3-1', valid: true, coords: [[0,0],[0,1],[0,-1],[-1,1],[-1,2],[1,1]] },
+      { id: 'c10', label: '#10 Stairs', family: '2-2-2', valid: true, coords: [[0,0],[0,1],[1,0],[1,-1],[-1,1],[-1,2]] },
+      { id: 'c11', label: '#11 Twin-3', family: '3-3', valid: true, coords: [[0,0],[0,1],[0,2],[1,0],[1,-1],[1,-2]] }
+    ];
+
+    const CUBE_PUZZLE_NETS = [
+      { id: 'p1', label: 'Puzzle (i)', family: 'Test', valid: true, coords: [[0,0],[0,1],[0,-1],[0,-2],[-1,0],[1,-1]], note: `Valid 1-4-1 net: opposite wings close cleanly.` },
+      { id: 'p2', label: 'Puzzle (ii)', family: 'Test', valid: false, coords: [[0,0],[0,1],[0,-1],[0,-2],[1,0],[1,1]], note: `Invalid: both wings sit on the same side and collide on the right face.` },
+      { id: 'p3', label: 'Puzzle (iii)', family: 'Test', valid: false, coords: [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]], note: `Invalid 2×3 block: faces fold onto each other around a 4-square loop.` },
+      { id: 'p4', label: 'Puzzle (iv)', family: 'Test', valid: true, coords: [[0,0],[0,1],[0,-1],[-1,1],[-1,2],[1,-1]], note: `Valid 2-3-1 net: folds into all 6 distinct faces.` },
+      { id: 'p5', label: 'Puzzle (v)', family: 'Test', valid: false, coords: [[0,-2],[0,-1],[0,0],[0,1],[0,2],[1,0]], note: `Invalid 5-in-a-row: top and bottom caps overlap on the same square.` },
+      { id: 'p6', label: 'Puzzle (vi)', family: 'Test', valid: true, coords: [[0,0],[0,1],[1,0],[1,-1],[-1,1],[-1,2]], note: `Valid 2-2-2 staircase net: zero overlap.` }
+    ];
+
+    const TETRA_NETS = [
+      { id: 't1', label: 'Net 1 · Triangle', valid: true, note: `One central triangle with 3 equilateral wings—folds into a regular tetrahedron.` },
+      { id: 't2', label: 'Net 2 · Strip', valid: true, note: `Alternating 4-triangle parallelogram strip—the only other valid tetrahedron net.` },
+      { id: 't3', label: 'Test · 4-Fan', valid: false, note: `Invalid candidate: 4 triangles sharing one vertex wrap back onto the starting face.` }
+    ];
+
+    const OCTA_NETS = [
+      { id: 'o1', label: 'Net 1 · Chapter Belt', valid: true, note: `6-triangle alternating equatorial strip with top and bottom caps (1 of 11 nets).` },
+      { id: 'o2', label: 'Net 2 · Twin Fans', valid: true, note: `Two 4-triangle half-shells joined along one edge (1 of 11 nets).` }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const appState = {
+      activeShape: 'cube',
+      foldPct: 65,
+      playing: false,
+      playDir: 1,
+      renderMode: 'solid', // 'solid' | 'glass' | 'wire'
+      autoRotate: false,
+      showGrid: true,
+      cameraView: 'perspective',
+      cubeTab: 'all11', // 'all11' | 'puzzles'
+      cubeNetId: 'c1',
+      tetraNetId: 't1',
+      octaNetId: 'o1',
+      cuboidL: 5,
+      cuboidW: 3,
+      cuboidH: 1,
+      cuboidShowPath: true,
+      cuboidUnfolding: 0, // 0: Front->Top, 1: Front->Right, 2: Bottom->Right->Back
+      pyramidBase: 2.2,
+      pyramidHeight: 1.5556,
+      prismSide: 2.0,
+      prismLen: 3.0,
+      cylRadius: 1.0,
+      cylHeight: 2.4,
+      coneRadius: 1.1,
+      coneSlant: 2.5,
+      sphereGores: 10,
+      sphereMode: 'tapered', // 'tapered' | 'cylindrical'
+      ngonSides: 10,
+      exploredShapes: ['cube']
+    };
+
+    let persistTimeout = null;
+    function scheduleSaveState() {
+      if (!window.notebookAppApi) return;
+      clearTimeout(persistTimeout);
+      persistTimeout = setTimeout(async () => {
+        try {
+          await window.notebookAppApi.setAppState({
+            activeShape: appState.activeShape,
+            foldPct: appState.foldPct,
+            cubeNetId: appState.cubeNetId,
+            cubeTab: appState.cubeTab,
+            tetraNetId: appState.tetraNetId,
+            octaNetId: appState.octaNetId,
+            cuboidL: appState.cuboidL,
+            cuboidW: appState.cuboidW,
+            cuboidH: appState.cuboidH,
+            cuboidShowPath: appState.cuboidShowPath,
+            cuboidUnfolding: appState.cuboidUnfolding,
+            ngonSides: appState.ngonSides,
+            exploredShapes: appState.exploredShapes
+          });
+        } catch (err) {
+          // Ignore persistence errors silently in offline preview
+        }
+      }, 250);
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SCENE & HIERARCHICAL HINGE-TREE BUILDER
+    // =========================================================================
+    let scene, camera, renderer, rootGroup, gridHelper;
+    let hingeNodes = []; // { pivot: THREE.Group, maxAngle: number }
+    let sphereGoreNodes = []; // special curved wrapping for sphere demo
+    let activeMaterials = [];
+    let isPointerDown = false;
+    let prevPointer = { x: 0, y: 0 };
+    let orbitState = { theta: 0.72, phi: 0.92, radius: 7.2, targetY: 0.7 };
+    let targetOrbit = null;
+    let animFrameId = null;
+
+    function initThree() {
+      const container = document.getElementById('three-stage');
+      if (!container || typeof THREE === 'undefined') return;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(cssToken('--background'));
+
+      const w = container.clientWidth || 640;
+      const h = container.clientHeight || 440;
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h);
+      container.appendChild(renderer.domElement);
+
+      // Lighting for crisp geometric facet contrast
+      const ambient = new THREE.AmbientLight(0xffffff, 0.78);
+      scene.add(ambient);
+
+      const dir1 = new THREE.DirectionalLight(0xffffff, 0.55);
+      dir1.position.set(6, 10, 7);
+      scene.add(dir1);
+
+      const dir2 = new THREE.DirectionalLight(0xffffff, 0.25);
+      dir2.position.set(-7, 4, -5);
+      scene.add(dir2);
+
+      gridHelper = new THREE.GridHelper(16, 16, new THREE.Color(cssToken('--outline-variant')), new THREE.Color(cssToken('--stage-grid')));
+      gridHelper.position.y = -0.015;
+      scene.add(gridHelper);
+
+      rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      // Pointer Orbit + Wheel Zoom
+      const dom = renderer.domElement;
+      dom.addEventListener('pointerdown', (e) => {
+        isPointerDown = true;
+        targetOrbit = null;
+        prevPointer = { x: e.clientX, y: e.clientY };
+        dom.setPointerCapture(e.pointerId);
+      });
+      dom.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        prevPointer = { x: e.clientX, y: e.clientY };
+        orbitState.theta -= dx * 0.008;
+        orbitState.phi = Math.max(0.08, Math.min(Math.PI - 0.15, orbitState.phi - dy * 0.008));
+      });
+      dom.addEventListener('pointerup', (e) => {
+        isPointerDown = false;
+        if (dom.hasPointerCapture(e.pointerId)) {
+          dom.releasePointerCapture(e.pointerId);
+        }
+      });
+      dom.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        targetOrbit = null;
+        orbitState.radius = Math.max(3.2, Math.min(18, orbitState.radius + e.deltaY * 0.006));
+      }, { passive: false });
+
+      window.addEventListener('resize', handleResize);
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animateLoop();
+    }
+
+    function handleResize() {
+      const container = document.getElementById('three-stage');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    function animateLoop() {
+      animFrameId = requestAnimationFrame(animateLoop);
+
+      if (appState.playing) {
+        appState.foldPct += appState.playDir * 0.65;
+        if (appState.foldPct >= 100) {
+          appState.foldPct = 100;
+          appState.playDir = -1;
+          appState.playing = false;
+          updatePlayButtonUI();
+        } else if (appState.foldPct <= 0) {
+          appState.foldPct = 0;
+          appState.playDir = 1;
+          appState.playing = false;
+          updatePlayButtonUI();
+        }
+        const slider = document.getElementById('fold-slider');
+        const num = document.getElementById('fold-number');
+        if (slider) slider.value = Math.round(appState.foldPct);
+        if (num) num.value = Math.round(appState.foldPct);
+        applyFoldAngle(appState.foldPct / 100);
+        updateFoldBadges();
+      }
+
+      if (appState.autoRotate && !isPointerDown) {
+        orbitState.theta += 0.007;
+      }
+
+      if (targetOrbit) {
+        orbitState.theta += (targetOrbit.theta - orbitState.theta) * 0.14;
+        orbitState.phi += (targetOrbit.phi - orbitState.phi) * 0.14;
+        orbitState.radius += (targetOrbit.radius - orbitState.radius) * 0.14;
+        orbitState.targetY += (targetOrbit.targetY - orbitState.targetY) * 0.14;
+        if (Math.abs(targetOrbit.theta - orbitState.theta) < 0.002 &&
+            Math.abs(targetOrbit.phi - orbitState.phi) < 0.002 &&
+            Math.abs(targetOrbit.radius - orbitState.radius) < 0.01) {
+          targetOrbit = null;
+        }
+      }
+
+      if (camera) {
+        const sinP = Math.sin(orbitState.phi);
+        camera.position.set(
+          orbitState.radius * sinP * Math.sin(orbitState.theta),
+          orbitState.targetY + orbitState.radius * Math.cos(orbitState.phi),
+          orbitState.radius * sinP * Math.cos(orbitState.theta)
+        );
+        camera.lookAt(0, orbitState.targetY, 0);
+      }
+
+      if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // Helper: create a flat polygon mesh in XZ plane from 2D [x, z] points (CCW when viewed from +Y)
+    function createPolygonMesh(pts2D, colorToken, isErrorFace) {
+      const shape = new THREE.Shape();
+      // Note: THREE.Shape is in XY; rotateX(Math.PI/2) maps (x, y) -> (x, 0, y)
+      shape.moveTo(pts2D[0][0], pts2D[0][1]);
+      for (let i = 1; i < pts2D.length; i++) {
+        shape.lineTo(pts2D[i][0], pts2D[i][1]);
+      }
+      shape.closePath();
+
+      const geo = new THREE.ShapeGeometry(shape);
+      geo.rotateX(Math.PI / 2);
+
+      const hexColor = isErrorFace ? cssToken('--face-error') : cssToken(colorToken || '--face-cream');
+      const mat = new THREE.MeshLambertMaterial({
+        color: new THREE.Color(hexColor),
+        side: THREE.DoubleSide,
+        transparent: appState.renderMode === 'glass',
+        opacity: appState.renderMode === 'glass' ? 0.52 : 1.0,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1
+      });
+      activeMaterials.push(mat);
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.visible = appState.renderMode !== 'wire';
+
+      // Crisp black Bauhaus outline
+      const edges = new THREE.EdgesGeometry(geo);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: new THREE.Color(cssToken('--outline')),
+        linewidth: 1
+      });
+      const outline = new THREE.LineSegments(edges, lineMat);
+
+      const group = new THREE.Group();
+      group.add(mesh);
+      group.add(outline);
+      return group;
+    }
+
+    // Universal Hinge Attacher:
+    // Given parent container (in whose XZ plane edge A->B lies, CCW around parent interior),
+    // creates a hinge pivot at midpoint M=(A+B)/2 with:
+    //   local +X = normalize(B - A)
+    //   local +Y = (0, 1, 0)
+    //   local +Z = local +X cross local +Y (points outward from parent!)
+    // Rotating pivot.rotation.x = -angle lifts +Z upward toward +Y!
+    function attachHinge(parentGroup, A, B, maxFoldAngle) {
+      const dx = B[0] - A[0];
+      const dz = B[1] - A[1];
+      const len = Math.hypot(dx, dz) || 1;
+      const ex = dx / len;
+      const ez = dz / len;
+
+      // Basis vectors in parent XZ: X_h = (ex, 0, ez), Y_h = (0, 1, 0), Z_h = (-ez, 0, ex)
+      const frame = new THREE.Group();
+      frame.position.set((A[0] + B[0]) / 2, 0, (A[1] + B[1]) / 2);
+      const m = new THREE.Matrix4().makeBasis(
+        new THREE.Vector3(ex, 0, ez),
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(-ez, 0, ex)
+      );
+      frame.quaternion.setFromRotationMatrix(m);
+      parentGroup.add(frame);
+
+      const pivot = new THREE.Group();
+      frame.add(pivot);
+      hingeNodes.push({ pivot, maxAngle: maxFoldAngle });
+      return pivot;
+    }
+
+    function clearStage() {
+      if (!rootGroup) return;
+      while (rootGroup.children.length > 0) {
+        rootGroup.remove(rootGroup.children[0]);
+      }
+      hingeNodes = [];
+      sphereGoreNodes = [];
+      activeMaterials = [];
+    }
+
+    function rectPts(w, h, cx, cz) {
+      const hw = w / 2, hh = h / 2;
+      // CCW in XZ when viewed from +Y? Wait: in Three.js +X right, +Z down-toward-viewer.
+      // Going (-hw, hh) -> (hw, hh) -> (hw, -hh) -> (-hw, -hh) goes right along bottom, up right, left top, down left = CCW on screen!
+      return [
+        [cx - hw, cz + hh],
+        [cx + hw, cz + hh],
+        [cx + hw, cz - hh],
+        [cx - hw, cz - hh]
+      ];
+    }
+
+    // Build regular polygon vertices in hinge space: edge 0 goes from (-s/2, 0) to (+s/2, 0) and polygon extends into +Z!
+    //Wait: if edge 0 is along X from (s/2, 0) to (-s/2, 0), let's trace CCW into +Z:
+    // From (-s/2, 0) -> (+s/2, 0) is +X. Then stepping outward into +Z:
+    // Start at (-s/2, 0), next (+s/2, 0)... wait: (-s/2, 0) -> (+s/2, 0) -> (+x2, +z2)... goes CCW on screen (right then down/into +Z? No, +Z is DOWN on screen!).
+    // Wait: on screen looking down from +Y: +X is RIGHT, +Z is DOWN.
+    // To go CCW when +Z is down: right (+X), UP (-Z), left (-X), DOWN (+Z).
+    // If child lies in +Z (DOWN from hinge), then going CCW around its interior:
+    // Left-top (-s/2, 0) -> go DOWN (+Z) around +Z interior -> arrive at right-top (+s/2, 0) -> go LEFT (-X) to (-s/2, 0)!
+    // YES! Let's check outward normal of edge (+s/2, 0) -> (-s/2, 0):
+    // e = (-1, 0), e x Y = (-ez, 0, ex) = (0, 0, -1) = -Z (back toward parent)!
+    // And for all other edges of the child polygon (ordered CCW around +Z interior), e x Y points OUTWARD away from the child!
+    function childRegularPolygonPts(n, side) {
+      const interiorAngle = ((n - 2) * Math.PI) / n;
+      const extTurn = Math.PI - interiorAngle; // 2*PI / n
+      // Start at A = (+side/2, 0) -> (-side/2, 0) is edge 0 (touching parent).
+      // Wait: if vertex 0 is (-side/2, 0) and we go CCW around +Z interior:
+      // Wait: from (-side/2, 0) into +Z at interior angle, then around, ending at (+side/2, 0):
+      // Let's trace for square (n=4):
+      // v0 = (-s/2, 0), v1 = (-s/2, s), v2 = (s/2, s), v3 = (s/2, 0).
+      // Check edges:
+      // v0->v1: (0, +1) -> e x Y = (-1, 0) = -X (outward left!)
+      // v1->v2: (+1, 0) -> e x Y = (0, +1) = +Z (outward far!)
+      // v2->v3: (0, -1) -> e x Y = (+1, 0) = +X (outward right!)
+      // v3->v0: (-1, 0) -> e x Y = (0, -1) = -Z (back toward parent!)
+      // Every single edge v_k -> v_{k+1} has e x Y pointing OUTWARD!
+      const pts = [[-side / 2, 0]];
+      let x = -side / 2;
+      let z = 0;
+      let angle = Math.PI - interiorAngle; // Wait: at (-s/2, 0), previous edge was (-1, 0) (angle PI). Turning left (CCW in screen coords where +Z is down? Wait: +X is 0, +Z is +PI/2, -X is +PI, -Z is -PI/2).
+      // Turning from (-1,0) toward (+Z) means decreasing angle from PI by (PI - interiorAngle)?
+      // Test n=4 (interior = PI/2): PI - PI/2 = +PI/2 -> direction (cos(PI/2), sin(PI/2)) = (0, +1) = +Z! YES!
+      // Test n=3 (interior = PI/3): PI - PI/3 = 2*PI/3 -> direction (-1/2, +sqrt(3)/2)! Wait: from (-s/2, 0) going (-1/2, +sqrt(3)/2) goes OUT to (-s, ...), whereas an equilateral triangle with base (-s/2,0) to (+s/2,0) has tip at (0, s*sqrt(3)/2)!
+      // Ah! Going from (-s/2, 0) to (0, +s*sqrt(3)/2) is direction (+1/2, +sqrt(3)/2), which is angle +PI/3 = interiorAngle!
+      // Let's check for n=4: interiorAngle = PI/2 -> angle = PI/2 -> (0, +1).
+      // Let's check for n=5: interiorAngle = 3*PI/5 = 108 deg -> angle = 108 deg -> cos(108) = -0.309, sin(108) = +0.951 (flares outward at 108 deg from base!).
+      // Then next turn subtracts extTurn = 2*PI/n!
+      // Test n=3: start angle = PI/3 (60°). Next turn: PI/3 - 2*PI/3 = -PI/3 (-60°) -> (+1/2, -sqrt(3)/2) -> lands at (+s/2, 0)!
+      // Test n=4: start angle = PI/2. Next: 0 -> (1,0). Next: -PI/2 -> (0,-1) -> lands at (+s/2, 0)!
+      // Test n=5: start 108°, then 36°, then -36°, then -108° -> lands at (+s/2, 0)!
+      angle = interiorAngle;
+      for (let i = 0; i < n - 1; i++) {
+        x += side * Math.cos(angle);
+        z += side * Math.sin(angle);
+        pts.push([x, z]);
+        angle -= extTurn;
+      }
+      return pts;
+    }
+
+    // Root regular polygon centered at (0,0) in XZ with CCW vertices (edges ordered so e x Y points outward)
+    function rootRegularPolygonPts(n, side) {
+      const R = side / (2 * Math.sin(Math.PI / n));
+      const pts = [];
+      // For n=4, we want flat edges along X and Z: start at angle 3*PI/4 (top-left: (-s/2, +s/2)) and decrease by 2*PI/n!
+      // Check n=4: 3*PI/4 (-,+), PI/4 (+,+), -PI/4 (+,-), -3*PI/4 (-,-) -> wait: (-s/2,+s/2) -> (+s/2,+s/2) -> (+s/2,-s/2) -> (-s/2,-s/2)!
+      // Let's check for n=3: if start is PI/2 + PI/3 = 5*PI/6 -> (-s/2, +r), decreasing by 2*PI/3 -> PI/6 (+s/2, +r), -PI/2 (0, -R)!
+      //Wait: for any n, start at PI/2 + PI/n and step by -2*PI/n: bottom edge (index 0) is horizontal at +Z!
+      const start = Math.PI / 2 + Math.PI / n;
+      for (let i = 0; i < n; i++) {
+        const a = start - (i * 2 * Math.PI) / n;
+        pts.push([R * Math.cos(a), R * Math.sin(a)]);
+      }
+      return pts;
+    }
+
+    // =========================================================================
+    // 4. BUILDERS FOR ALL 10 CHAPTER SHAPES
+    // =========================================================================
+    const FACE_PALETTE = ['--face-cream', '--face-yellow', '--face-blue', '--face-red', '--face-ochre', '--face-stone'];
+
+    // Grid polyomino folder (for ALL 11 cube nets & 6 candidate puzzles!)
+    function buildCubePolyomino(coords) {
+      const s = 1.4;
+      const coordMap = new Map();
+      coords.forEach(([gx, gz], idx) => coordMap.set(`${gx},${gz}`, { gx, gz, idx }));
+
+      // Build BFS spanning tree rooted at index 0
+      const visited = new Set([`0,0`]);
+      const rootEntry = coordMap.get(`0,0`) || { gx: coords[0][0], gz: coords[0][1], idx: 0 };
+      visited.clear();
+      visited.add(`${rootEntry.gx},${rootEntry.gz}`);
+
+      // Compute final 3D face centers at fold=1 to detect invalid overlapping nets!
+      const queue = [{ entry: rootEntry, parentGroup: null, parentEdgeIdx: -1 }];
+      const nodeByKey = new Map();
+
+      // First pass: determine tree edges
+      const treeChildren = new Map();
+      coords.forEach(c => treeChildren.set(`${c[0]},${c[1]}`, []));
+
+      const dirs = [
+        { dx: 0, dz: 1, edgeFromRoot: 0 },  // +Z (bottom edge)
+        { dx: 1, dz: 0, edgeFromRoot: 1 },  // +X (right edge)
+        { dx: 0, dz: -1, edgeFromRoot: 2 }, // -Z (top edge)
+        { dx: -1, dz: 0, edgeFromRoot: 3 }  // -X (left edge)
+      ];
+
+      // Wait: let's track orientation in 2D grid for child squares!
+      // In root square: local +X = grid +X, local +Z = grid +Z.
+      // When attaching a child along grid direction (dx, dz):
+      // In child's local hinge frame, child's +Z points OUTWARD along (dx, dz), and child's +X points along edge direction!
+      // So child's 2D grid rotation relative to root is simply tracked via (gridRightVec, gridDownVec)!
+      const bfs = [{ key: `${rootEntry.gx},${rootEntry.gz}`, gx: rootEntry.gx, gz: rootEntry.gz, right: [1, 0], down: [0, 1], parentGroup: null }];
+
+      // Temporary test scene graph to detect collisions at fold = 1
+      const squarePtsRoot = rectPts(s, s, 0, 0);
+      const squarePtsChild = childRegularPolygonPts(4, s);
+
+      const rootMesh = createPolygonMesh(squarePtsRoot, FACE_PALETTE[0], false);
+      rootGroup.add(rootMesh);
+      bfs[0].group = rootMesh;
+
+      const faceMeshes = [{ group: rootMesh, key: bfs[0].key }];
+
+      for (let i = 0; i < bfs.length; i++) {
+        const cur = bfs[i];
+        const pts = i === 0 ? squarePtsRoot : squarePtsChild;
+
+        // Check all 4 edges of cur's square in world 2D grid coordinates
+        // Edge 0 of root: bottom (+Z). Edge 1: right (+X). Edge 2: top (-Z). Edge 3: left (-X).
+        // Edge 0 of child: (-s/2,0)->(-s/2,s) is LEFT (-X_local)! Edge 1 is FAR (+Z_local)! Edge 2 is RIGHT (+X_local)! Edge 3 is parent!
+        // Let's verify local outward direction for each edge of `pts`:
+        for (let e = 0; e < 4; e++) {
+          const A = pts[e];
+          const B = pts[(e + 1) % 4];
+          const edx = B[0] - A[0];
+          const edz = B[1] - A[1];
+          const elen = Math.hypot(edx, edz);
+          // Outward local 2D direction = (-edz/elen, edx/elen)
+          const ox = Math.round(-edz / elen);
+          const oz = Math.round(edx / elen);
+
+          // Convert local outward (ox, oz) to grid (gx_step, gz_step)
+          const gdx = ox * cur.right[0] + oz * cur.down[0];
+          const gdz = ox * cur.right[1] + oz * cur.down[1];
+          const nKey = `${cur.gx + gdx},${cur.gz + gdz}`;
+
+          if (coordMap.has(nKey) && !visited.has(nKey)) {
+            visited.add(nKey);
+            const pivot = attachHinge(cur.group, A, B, Math.PI / 2);
+            const cEntry = coordMap.get(nKey);
+            const cMesh = createPolygonMesh(squarePtsChild, FACE_PALETTE[cEntry.idx % FACE_PALETTE.length], false);
+            pivot.add(cMesh);
+
+            // Child's local +X = (edx/elen, edz/elen) in cur's local frame; local +Z = (ox, oz) in cur's local frame
+            const exLoc = Math.round(edx / elen);
+            const ezLoc = Math.round(edz / elen);
+            const childRight = [exLoc * cur.right[0] + ezLoc * cur.down[0], exLoc * cur.right[1] + ezLoc * cur.down[1]];
+            const childDown = [gdx, gdz];
+
+            bfs.push({ key: nKey, gx: cur.gx + gdx, gz: cur.gz + gdz, right: childRight, down: childDown, group: cMesh });
+            faceMeshes.push({ group: cMesh, key: nKey, isRoot: false });
+          }
+        }
+      }
+
+      // Collision check at full fold (1.0): compute world position of each face's center
+      applyFoldAngle(1.0);
+      rootGroup.updateMatrixWorld(true);
+      const seenCenters = new Map();
+      let hasCollision = false;
+      faceMeshes.forEach((fm, idx) => {
+        const localCenter = idx === 0 ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(0, 0, s / 2);
+        const worldCenter = localCenter.clone().applyMatrix4(fm.group.matrixWorld);
+        const sig = `${Math.round(worldCenter.x * 10)},${Math.round(worldCenter.y * 10)},${Math.round(worldCenter.z * 10)}`;
+        if (seenCenters.has(sig)) {
+          hasCollision = true;
+          // Mark colliding face in error color
+          const meshObj = fm.group.children[0];
+          if (meshObj && meshObj.material) {
+            meshObj.material.color.set(cssToken('--face-error'));
+          }
+        } else {
+          seenCenters.set(sig, true);
+        }
+      });
+
+      // Center root offset slightly so cube sits centered
+      rootGroup.position.set(0, 0, 0);
+      return { valid: !hasCollision && seenCenters.size === 6 };
+    }
+
+    // Build Cuboid + optional Ant & Laddu Path
+    function buildCuboid() {
+      const scale = 0.45;
+      const L = appState.cuboidL * scale;
+      const W = appState.cuboidW * scale;
+      const H = appState.cuboidH * scale;
+
+      // Root: Bottom (L x W)
+      const bottom = createPolygonMesh(rectPts(L, W, 0, 0), '--face-cream', false);
+      rootGroup.add(bottom);
+
+      // Front (+Z): L x H
+      const pFront = attachHinge(bottom, [-L/2, W/2], [L/2, W/2], Math.PI / 2);
+      const front = createPolygonMesh(rectPts(L, H, 0, H/2), '--face-yellow', false);
+      pFront.add(front);
+
+      // Back (-Z): L x H
+      const pBack = attachHinge(bottom, [L/2, -W/2], [-L/2, -W/2], Math.PI / 2);
+      const back = createPolygonMesh(rectPts(L, H, 0, H/2), '--face-yellow', false);
+      pBack.add(back);
+
+      // Left (-X): W x H (edge goes (-L/2,-W/2) -> (-L/2, W/2), length W, extends H into +Z)
+      const pLeft = attachHinge(bottom, [-L/2, -W/2], [-L/2, W/2], Math.PI / 2);
+      const left = createPolygonMesh(rectPts(W, H, 0, H/2), '--face-blue', false);
+      pLeft.add(left);
+
+      // Right (+X): W x H (attach to Bottom unless unfolding==2, where it hinges to Front for Front->Right straight path)
+      let right;
+      if (appState.cuboidUnfolding === 2) {
+        const pRight = attachHinge(front, [L/2, 0], [L/2, H], Math.PI / 2);
+        right = createPolygonMesh(rectPts(H, W, 0, W/2), '--face-blue', false);
+        pRight.add(right);
+      } else {
+        const pRight = attachHinge(bottom, [L/2, W/2], [L/2, -W/2], Math.PI / 2);
+        right = createPolygonMesh(rectPts(W, H, 0, H/2), '--face-blue', false);
+        pRight.add(right);
+      }
+
+      // Top (L x W): attach to Front's far edge if unfolding==0, else Back's far edge
+      let top;
+      if (appState.cuboidUnfolding === 0) {
+        const pTop = attachHinge(front, [-L/2, H], [L/2, H], Math.PI / 2);
+        top = createPolygonMesh(rectPts(L, W, 0, W/2), '--face-red', false);
+        pTop.add(top);
+      } else {
+        const pTop = attachHinge(back, [-L/2, H], [L/2, H], Math.PI / 2);
+        top = createPolygonMesh(rectPts(L, W, 0, W/2), '--face-red', false);
+        pTop.add(top);
+      }
+
+      // Ant & Laddu Shortest Path Overlay
+      if (appState.cuboidShowPath) {
+        const lineMat = new THREE.LineBasicMaterial({ color: new THREE.Color(cssToken('--error')), linewidth: 2 });
+        const markerAntGeo = new THREE.SphereGeometry(0.08, 16, 16);
+        const markerAntMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(cssToken('--primary')) });
+        const markerLadduGeo = new THREE.SphereGeometry(0.10, 16, 16);
+        const markerLadduMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(cssToken('--secondary')) });
+
+        const antDot = new THREE.Mesh(markerAntGeo, markerAntMat);
+        antDot.position.set(-L / 2, 0.05, 0.02);
+        front.add(antDot);
+
+        if (appState.cuboidUnfolding === 0) {
+          // Path across Front (L x H) -> Top (L x W): length = sqrt(L^2 + (W+H)^2)
+          const xc = -L / 2 + L * (H / (H + W));
+          const g1 = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-L / 2, 0.03, 0),
+            new THREE.Vector3(xc, 0.03, H)
+          ]);
+          const g2 = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(xc, 0.03, 0),
+            new THREE.Vector3(L / 2, 0.03, W)
+          ]);
+          front.add(new THREE.Line(g1, lineMat));
+          top.add(new THREE.Line(g2, lineMat));
+
+          const ladduDot = new THREE.Mesh(markerLadduGeo, markerLadduMat);
+          ladduDot.position.set(L / 2, 0.05, W);
+          top.add(ladduDot);
+        } else if (appState.cuboidUnfolding === 1) {
+          // Path across Bottom (L x W) -> Right (H x W): length = sqrt((L+H)^2 + W^2)
+          const zCross = W / 2 - W * (L / (L + H));
+          const rxCross = -zCross;
+          const g1 = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-L / 2, 0.03, W / 2),
+            new THREE.Vector3(L / 2, 0.03, zCross)
+          ]);
+          const g2 = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(rxCross, 0.03, 0),
+            new THREE.Vector3(W / 2, 0.03, H)
+          ]);
+          bottom.add(new THREE.Line(g1, lineMat));
+          right.add(new THREE.Line(g2, lineMat));
+
+          const ladduDot = new THREE.Mesh(markerLadduGeo, markerLadduMat);
+          ladduDot.position.set(W / 2, 0.05, H);
+          right.add(ladduDot);
+        } else {
+          // Path across Front (L x H) -> Right (W x H): length = sqrt((L+W)^2 + H^2)
+          const zCross = H * (L / (L + W));
+          const g1 = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-L / 2, 0.03, 0),
+            new THREE.Vector3(L / 2, 0.03, zCross)
+          ]);
+          const g2 = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-H / 2 + zCross, 0.03, 0),
+            new THREE.Vector3(H / 2, 0.03, W)
+          ]);
+          front.add(new THREE.Line(g1, lineMat));
+          right.add(new THREE.Line(g2, lineMat));
+
+          const ladduDot = new THREE.Mesh(markerLadduGeo, markerLadduMat);
+          ladduDot.position.set(H / 2, 0.05, W);
+          right.add(ladduDot);
+        }
+      }
+      return { valid: true };
+    }
+
+    // Build Regular Tetrahedron (2 valid nets + 1 invalid 4-fan)
+    function buildTetrahedron() {
+      const a = 2.1;
+      const foldAng = Math.acos(-1 / 3); // ~109.47 deg
+      const rootPts = rootRegularPolygonPts(3, a);
+      const childPts = childRegularPolygonPts(3, a);
+
+      const root = createPolygonMesh(rootPts, '--face-cream', false);
+      rootGroup.add(root);
+
+      if (appState.tetraNetId === 't1') {
+        // 3 wings on all 3 edges
+        for (let e = 0; e < 3; e++) {
+          const piv = attachHinge(root, rootPts[e], rootPts[(e + 1) % 3], foldAng);
+          piv.add(createPolygonMesh(childPts, FACE_PALETTE[(e + 1) % 4], false));
+        }
+        return { valid: true };
+      } else if (appState.tetraNetId === 't2') {
+        // Alternating strip: wing on edge 0, wing on edge 1, grandchild on edge 0's right edge (edge 1 of childPts)
+        const p1 = attachHinge(root, rootPts[0], rootPts[1], foldAng);
+        const c1 = createPolygonMesh(childPts, '--face-yellow', false);
+        p1.add(c1);
+
+        const p2 = attachHinge(root, rootPts[1], rootPts[2], foldAng);
+        p2.add(createPolygonMesh(childPts, '--face-blue', false));
+
+        // Attach 4th triangle to childPts[1]->childPts[2] (far right edge of c1)
+        const p3 = attachHinge(c1, childPts[1], childPts[2], foldAng);
+        p3.add(createPolygonMesh(childPts, '--face-red', false));
+        return { valid: true };
+      } else {
+        // Invalid 4-fan around a single vertex: root -> c1 (edge 0) -> c2 (child edge 0: childPts[0]->childPts[1]) -> c3 (child edge 0)
+        //Wait: 4 triangles sharing one vertex fold around a 3-face corner, so the 4th lands on root!
+        const p1 = attachHinge(root, rootPts[0], rootPts[1], foldAng);
+        const c1 = createPolygonMesh(childPts, '--face-yellow', false);
+        p1.add(c1);
+
+        const p2 = attachHinge(c1, childPts[0], childPts[1], foldAng);
+        const c2 = createPolygonMesh(childPts, '--face-blue', false);
+        p2.add(c2);
+
+        const p3 = attachHinge(c2, childPts[0], childPts[1], foldAng);
+        const c3 = createPolygonMesh(childPts, '--face-error', true);
+        p3.add(c3);
+        return { valid: false };
+      }
+    }
+
+    // Build Square Pyramid
+    function buildSquarePyramid() {
+      const b = appState.pyramidBase;
+      const H = appState.pyramidHeight;
+      const hTri = Math.sqrt((b / 2) * (b / 2) + H * H);
+      const foldAng = Math.PI - Math.atan2(H, b / 2);
+
+      const basePts = rectPts(b, b, 0, 0);
+      const base = createPolygonMesh(basePts, '--face-cream', false);
+      rootGroup.add(base);
+
+      const triPts = [[-b / 2, 0], [0, hTri], [b / 2, 0]];
+      const colors = ['--face-yellow', '--face-blue', '--face-red', '--face-ochre'];
+      for (let e = 0; e < 4; e++) {
+        const piv = attachHinge(base, basePts[e], basePts[(e + 1) % 4], foldAng);
+        piv.add(createPolygonMesh(triPts, colors[e], false));
+      }
+      return { valid: true };
+    }
+
+    // Build Triangular Prism
+    function buildTriangularPrism() {
+      const a = appState.prismSide;
+      const L = appState.prismLen;
+      const rectFold = (2 * Math.PI) / 3; // 120 deg
+      const triFold = Math.PI / 2;       // 90 deg
+
+      const centerPts = rectPts(a, L, 0, 0);
+      const center = createPolygonMesh(centerPts, '--face-cream', false);
+      rootGroup.add(center);
+
+      // Left rectangle (-X) and Right rectangle (+X)
+      const sideRectPts = rectPts(L, a, 0, a / 2);
+      const pLeft = attachHinge(center, [-a / 2, -L / 2], [-a / 2, L / 2], rectFold);
+      pLeft.add(createPolygonMesh(sideRectPts, '--face-yellow', false));
+
+      const pRight = attachHinge(center, [a / 2, L / 2], [a / 2, -L / 2], rectFold);
+      pRight.add(createPolygonMesh(sideRectPts, '--face-blue', false));
+
+      // Top & Bottom equilateral triangles
+      const triPts = childRegularPolygonPts(3, a);
+      const pFront = attachHinge(center, [-a / 2, L / 2], [a / 2, L / 2], triFold);
+      pFront.add(createPolygonMesh(triPts, '--face-red', false));
+
+      const pBack = attachHinge(center, [a / 2, -L / 2], [-a / 2, -L / 2], triFold);
+      pBack.add(createPolygonMesh(triPts, '--face-red', false));
+
+      return { valid: true };
+    }
+
+    // Build Cylinder (28 hinged vertical strips + 2 circular caps)
+    function buildCylinder() {
+      const r = appState.cylRadius;
+      const h = appState.cylHeight;
+      const N = 28;
+      const halfN = N / 2; // 14
+      const stripW = (2 * Math.PI * r) / N;
+      const stepAngle = (2 * Math.PI) / N;
+
+      // Center strip (0)
+      const centerPts = rectPts(stripW, h, 0, 0);
+      const center = createPolygonMesh(centerPts, '--face-cream', false);
+      rootGroup.add(center);
+
+      // Left chain of 14 strips
+      const stripPts = rectPts(h, stripW, 0, stripW / 2);
+      let prevL = center;
+      for (let i = 0; i < halfN; i++) {
+        const A = i === 0 ? [-stripW / 2, -h / 2] : [-h / 2, stripW];
+        const B = i === 0 ? [-stripW / 2, h / 2] : [h / 2, stripW];
+        // Wait: if i==0, parent edge goes (-stripW/2,-h/2)->(-stripW/2,h/2) (length h), so child's X axis runs along Z!
+        // For i>0, child's stripPts is width h along X, depth stripW along Z: its far edge goes (-h/2, stripW) -> (+h/2, stripW)!
+        const piv = attachHinge(prevL, A, B, stepAngle);
+        const stripMesh = createPolygonMesh(stripPts, i % 2 === 0 ? '--face-yellow' : '--face-cream', false);
+        piv.add(stripMesh);
+        prevL = stripMesh;
+      }
+
+      // Right chain of 13 strips (1 + 14 + 13 = 28 strips!)
+      let prevR = center;
+      for (let i = 0; i < halfN - 1; i++) {
+        const A = i === 0 ? [stripW / 2, h / 2] : [-h / 2, stripW];
+        const B = i === 0 ? [stripW / 2, -h / 2] : [h / 2, stripW];
+        const piv = attachHinge(prevR, A, B, stepAngle);
+        const stripMesh = createPolygonMesh(stripPts, i % 2 === 0 ? '--face-yellow' : '--face-cream', false);
+        piv.add(stripMesh);
+        prevR = stripMesh;
+      }
+
+      // Circular top & bottom caps (radius = stripW / (2 * sin(PI/N)) matches closed N-gon apothem/radius cleanly!)
+      const capR = stripW / (2 * Math.sin(Math.PI / N));
+      const circlePts = [];
+      for (let k = 0; k < N; k++) {
+        // Start at (-stripW/2, 0) -> (+stripW/2, 0) edge at top of circle
+        const ang = Math.PI / 2 - (k + 0.5) * stepAngle;
+        // Centered at (0, capR * cos(PI/N)) so chord k=N-1..0 touches y=0!
+        circlePts.push([capR * Math.sin(ang), capR * Math.cos(Math.PI / N) - capR * Math.cos(ang)]);
+      }
+      // Recompute clean N-gon circle points starting from (-stripW/2, 0) -> (+stripW/2, 0) in +Z:
+      const cleanCircle = [];
+      const cy = capR * Math.cos(Math.PI / N);
+      for (let k = 0; k < N; k++) {
+        // k=0 at (-stripW/2, 0), stepping CCW into +Z!
+        const theta = -Math.PI / 2 - Math.PI / N - k * stepAngle;
+        cleanCircle.push([capR * Math.cos(theta), cy + capR * Math.sin(theta)]);
+      }
+
+      const pCapFront = attachHinge(center, [-stripW / 2, h / 2], [stripW / 2, h / 2], Math.PI / 2);
+      pCapFront.add(createPolygonMesh(cleanCircle, '--face-blue', false));
+
+      const pCapBack = attachHinge(center, [stripW / 2, -h / 2], [-stripW / 2, -h / 2], Math.PI / 2);
+      pCapBack.add(createPolygonMesh(cleanCircle, '--face-blue', false));
+
+      return { valid: true };
+    }
+
+    // Build Cone (28 hinged radial triangular facets + circular base)
+    function buildCone() {
+      const r = appState.coneRadius;
+      const l = Math.max(appState.coneSlant, r + 0.25);
+      const H = Math.sqrt(l * l - r * r);
+      const N = 28;
+      const baseEdge = 2 * r * Math.sin(Math.PI / N);
+      const halfAngle = Math.asin((baseEdge / 2) / l); // half-angle of each sector triangle at apex O
+      const facetH = Math.sqrt(l * l - (baseEdge / 2) * (baseEdge / 2));
+
+      // Exact dihedral supplement between adjacent triangular facets:
+      const cosPhi = Math.cos((2 * Math.PI) / N);
+      const cosHalf = Math.cos(Math.PI / N);
+      const num = H * H * cosPhi + r * r * cosHalf * cosHalf;
+      const den = H * H + r * r * cosHalf * cosHalf;
+      const stepFold = Math.acos(Math.max(-1, Math.min(1, num / den)));
+
+      // Base fold angle from flat:
+      const baseCos = (r * cosHalf) / Math.sqrt(den);
+      const baseFold = Math.PI - Math.acos(Math.max(-1, Math.min(1, baseCos)));
+
+      // Center triangle lying in XZ: base along X from (-baseEdge/2, facetH/2) to (+baseEdge/2, facetH/2), apex at (0, -facetH/2)!
+      const zBase = facetH / 2;
+      const zApex = -facetH / 2;
+      const centerTri = [
+        [-baseEdge / 2, zBase],
+        [baseEdge / 2, zBase],
+        [0, zApex]
+      ];
+      const center = createPolygonMesh(centerTri, '--face-cream', false);
+      rootGroup.add(center);
+
+      // Helper: build an identical triangle in hinge frame where attachment edge is slant edge of length l!
+      // Wait: for Left side, parent slant edge goes (0, zApex) -> (-baseEdge/2, zBase) (length l, from apex to base!).
+      // In hinge frame: A=(0, zApex) is at (-l/2, 0), B=(-baseEdge/2, zBase) is at (+l/2, 0).
+      // Where is the third vertex (the OTHER base corner) of the adjacent triangle?
+      // Distance from apex (-l/2, 0) is l, at angle delta = 2*halfAngle into +Z!
+      const delta = 2 * halfAngle;
+      const vxL = -l / 2 + l * Math.cos(delta);
+      const vzL = l * Math.sin(delta);
+      const triLeftPts = [[-l / 2, 0], [vxL, vzL], [l / 2, 0]];
+      // Outer slant edge of triLeftPts (to chain next strip): from apex (-l/2, 0) to outer base corner (vxL, vzL)!
+
+      let prevL = center;
+      for (let i = 0; i < N / 2; i++) {
+        const A = i === 0 ? [0, zApex] : [-l / 2, 0];
+        const B = i === 0 ? [-baseEdge / 2, zBase] : [vxL, vzL];
+        const piv = attachHinge(prevL, A, B, stepFold);
+        const m = createPolygonMesh(triLeftPts, i % 2 === 0 ? '--face-yellow' : '--face-cream', false);
+        piv.add(m);
+        prevL = m;
+      }
+
+      // For Right side: parent slant edge goes (+baseEdge/2, zBase) -> (0, zApex) (length l, from base to apex!).
+      // In hinge frame: base corner is at (-l/2, 0), apex is at (+l/2, 0).
+      // Third vertex is at distance l from apex (+l/2, 0) at angle (PI - delta) into +Z!
+      const vxR = l / 2 - l * Math.cos(delta);
+      const vzR = l * Math.sin(delta);
+      const triRightPts = [[-l / 2, 0], [vxR, vzR], [l / 2, 0]];
+      // Outer slant edge of triRightPts (from base corner to apex): (vxR, vzR) -> (+l/2, 0)!
+
+      let prevR = center;
+      for (let i = 0; i < N / 2 - 1; i++) {
+        const A = i === 0 ? [baseEdge / 2, zBase] : [vxR, vzR];
+        const B = i === 0 ? [0, zApex] : [l / 2, 0];
+        const piv = attachHinge(prevR, A, B, stepFold);
+        const m = createPolygonMesh(triRightPts, i % 2 === 0 ? '--face-yellow' : '--face-cream', false);
+        piv.add(m);
+        prevR = m;
+      }
+
+      // Circular base attached to centerTri's base edge (-baseEdge/2, zBase) -> (+baseEdge/2, zBase)
+      const capPts = [];
+      const cy = r * cosHalf;
+      const stepA = (2 * Math.PI) / N;
+      for (let k = 0; k < N; k++) {
+        const th = -Math.PI / 2 - Math.PI / N - k * stepA;
+        capPts.push([r * Math.cos(th), cy + r * Math.sin(th)]);
+      }
+      const pBase = attachHinge(center, [-baseEdge / 2, zBase], [baseEdge / 2, zBase], baseFold);
+      pBase.add(createPolygonMesh(capPts, '--face-blue', false));
+
+      return { valid: true };
+    }
+
+    // Build Regular Octahedron (2 of its 11 nets)
+    function buildOctahedron() {
+      const a = 1.85;
+      const foldAng = Math.acos(1 / 3); // ~70.5288 deg
+      const rootPts = rootRegularPolygonPts(3, a);
+      const cPts = childRegularPolygonPts(3, a);
+      // In cPts (n=3):
+      // cPts[0] = (-a/2, 0), cPts[1] = (0, h), cPts[2] = (+a/2, 0)
+      // Edge 0 (cPts[0]->cPts[1]): left slant edge
+      // Edge 1 (cPts[1]->cPts[2]): right slant edge
+      // Edge 2 (cPts[2]->cPts[0]): parent edge
+
+      const root = createPolygonMesh(rootPts, '--face-cream', false);
+      rootGroup.add(root);
+
+      if (appState.octaNetId === 'o1') {
+        // Chapter Standard Belt Net:
+        // Alternating chain of 6 triangles + 1 cap above + 1 cap below
+        // Root = T1. Attach T2 to right edge (edge 1 of rootPts), then alternate Edge 0 / Edge 1!
+        const p2 = attachHinge(root, rootPts[1], rootPts[2], foldAng);
+        const t2 = createPolygonMesh(cPts, '--face-yellow', false);
+        p2.add(t2);
+
+        const p3 = attachHinge(t2, cPts[0], cPts[1], foldAng);
+        const t3 = createPolygonMesh(cPts, '--face-blue', false);
+        p3.add(t3);
+
+        const p4 = attachHinge(t3, cPts[1], cPts[2], foldAng);
+        const t4 = createPolygonMesh(cPts, '--face-yellow', false);
+        p4.add(t4);
+
+        const p5 = attachHinge(t4, cPts[0], cPts[1], foldAng);
+        const t5 = createPolygonMesh(cPts, '--face-blue', false);
+        p5.add(t5);
+
+        const p6 = attachHinge(t5, cPts[1], cPts[2], foldAng);
+        const t6 = createPolygonMesh(cPts, '--face-yellow', false);
+        p6.add(t6);
+
+        // Top & bottom caps on opposite edges of the belt
+        const pCapA = attachHinge(t2, cPts[1], cPts[2], foldAng);
+        pCapA.add(createPolygonMesh(cPts, '--face-red', false));
+
+        const pCapB = attachHinge(t5, cPts[0], cPts[1], foldAng);
+        pCapB.add(createPolygonMesh(cPts, '--face-red', false));
+      } else {
+        // Net 2: Twin 4-triangle half-shells joined at one edge
+        // Shell A (root + 3 wings on edges 0, 1, 2? No, around a vertex! Wait: 4 triangles around a vertex = half-octahedron!)
+        // In root: T2 on edge 0, T3 on T2's edge 0, T4 on T3's edge 0 -> wraps 4 faces around rootPts[0]!
+        const p2 = attachHinge(root, rootPts[0], rootPts[1], foldAng);
+        const t2 = createPolygonMesh(cPts, '--face-yellow', false);
+        p2.add(t2);
+
+        const p3 = attachHinge(t2, cPts[0], cPts[1], foldAng);
+        const t3 = createPolygonMesh(cPts, '--face-blue', false);
+        p3.add(t3);
+
+        const p4 = attachHinge(t3, cPts[0], cPts[1], foldAng);
+        const t4 = createPolygonMesh(cPts, '--face-yellow', false);
+        p4.add(t4);
+
+        // Bridge to Shell B across opposite base edge of t2 (edge 1: cPts[1]->cPts[2])
+        const p5 = attachHinge(t2, cPts[1], cPts[2], foldAng);
+        const t5 = createPolygonMesh(cPts, '--face-red', false);
+        p5.add(t5);
+
+        const p6 = attachHinge(t5, cPts[0], cPts[1], foldAng);
+        const t6 = createPolygonMesh(cPts, '--face-ochre', false);
+        p6.add(t6);
+
+        const p7 = attachHinge(t6, cPts[1], cPts[2], foldAng);
+        const t7 = createPolygonMesh(cPts, '--face-red', false);
+        p7.add(t7);
+
+        const p8 = attachHinge(t7, cPts[1], cPts[2], foldAng);
+        p8.add(createPolygonMesh(cPts, '--face-ochre', false));
+      }
+      return { valid: true };
+    }
+
+    // Build Regular Dodecahedron (12 regular pentagons, twin-flower net)
+    function buildDodecahedron() {
+      const a = 0.85;
+      const foldAng = Math.acos(1 / Math.sqrt(5)); // ~63.4349 deg
+      const rootPts = rootRegularPolygonPts(5, a);
+      const cPts = childRegularPolygonPts(5, a);
+      // In cPts (n=5):
+      // cPts[0]=(-a/2, 0) -> cPts[1] (edge 0: left-lower) -> cPts[2] (edge 1: left-upper)
+      // -> cPts[3] (edge 2: right-upper) -> cPts[4]=(+a/2, 0) (edge 3: right-lower) -> cPts[0] (edge 4: parent!)
+
+      const root = createPolygonMesh(rootPts, '--face-yellow', false);
+      rootGroup.add(root);
+
+      const petals = [];
+      for (let e = 0; e < 5; e++) {
+        const piv = attachHinge(root, rootPts[e], rootPts[(e + 1) % 5], foldAng);
+        const petal = createPolygonMesh(cPts, e === 0 ? '--face-blue' : '--face-cream', false);
+        piv.add(petal);
+        petals.push(petal);
+      }
+
+      // Connect flower B via petal[0]'s edge 1 (cPts[1]->cPts[2]) to upper-belt face U1
+      const pU1 = attachHinge(petals[0], cPts[1], cPts[2], foldAng);
+      const u1 = createPolygonMesh(cPts, '--face-red', false);
+      pU1.add(u1);
+
+      // Connect top cap P_top to U1's edge 2 (cPts[2]->cPts[3])
+      const pTop = attachHinge(u1, cPts[2], cPts[3], foldAng);
+      const topCap = createPolygonMesh(cPts, '--face-yellow', false);
+      pTop.add(topCap);
+
+      // Attach the remaining 4 upper petals around topCap (edges 0, 1, 2, 3 of cPts!)
+      for (let e = 0; e < 4; e++) {
+        const piv = attachHinge(topCap, cPts[e], cPts[e + 1], foldAng);
+        piv.add(createPolygonMesh(cPts, e % 2 === 0 ? '--face-blue' : '--face-stone', false));
+      }
+      return { valid: true };
+    }
+
+    // Build Sphere Curvature Impossibility Demo (Translucent reference sphere + N gores)
+    function buildSphereDemo() {
+      const R = 1.45;
+      const N = appState.sphereGores;
+
+      // Translucent reference sphere wireframe + soft core
+      const refGeo = new THREE.SphereGeometry(R * 0.985, 24, 16);
+      const refMat = new THREE.MeshBasicMaterial({
+        color: new THREE.Color(cssToken('--tertiary')),
+        wireframe: true,
+        transparent: true,
+        opacity: 0.24
+      });
+      const refSphere = new THREE.Mesh(refGeo, refMat);
+      refSphere.position.y = R;
+      rootGroup.add(refSphere);
+
+      // Build N flat paper gores arranged along X when flat, curving around sphere meridians as fold -> 1!
+      const stripMaxW = (2 * Math.PI * R) / N;
+      const segs = 16; // longitudinal segments along each gore (8 north, 8 south)
+      const segLen = (Math.PI * R) / segs;
+
+      for (let g = 0; g < N; g++) {
+        const goreGroup = new THREE.Group();
+        rootGroup.add(goreGroup);
+        const flatX = (g - (N - 1) / 2) * stripMaxW * 1.04;
+        const angleLon = (g / N) * Math.PI * 2;
+        sphereGoreNodes.push({ group: goreGroup, flatX, angleLon, R, N, segs, segLen, stripMaxW });
+
+        // North half (8 hinged segments) + South half (8 hinged segments)
+        const northPivots = [];
+        const southPivots = [];
+
+        let parentN = goreGroup;
+        for (let s = 0; s < segs / 2; s++) {
+          const lat0 = (s / (segs / 2)) * (Math.PI / 2);
+          const lat1 = ((s + 1) / (segs / 2)) * (Math.PI / 2);
+          const w0 = appState.sphereMode === 'tapered' ? stripMaxW * Math.cos(lat0) : stripMaxW;
+          const w1 = appState.sphereMode === 'tapered' ? stripMaxW * Math.cos(lat1) : stripMaxW;
+
+          const piv = new THREE.Group();
+          if (s > 0) piv.position.set(0, 0, -segLen);
+          parentN.add(piv);
+          northPivots.push(piv);
+
+          const quad = [
+            [-w0 / 2, 0],
+            [w0 / 2, 0],
+            [w1 / 2, -segLen],
+            [-w1 / 2, -segLen]
+          ];
+          const mesh = createPolygonMesh(quad, g % 2 === 0 ? '--face-yellow' : '--face-cream', false);
+          piv.add(mesh);
+          parentN = piv;
+        }
+
+        let parentS = goreGroup;
+        for (let s = 0; s < segs / 2; s++) {
+          const lat0 = (s / (segs / 2)) * (Math.PI / 2);
+          const lat1 = ((s + 1) / (segs / 2)) * (Math.PI / 2);
+          const w0 = appState.sphereMode === 'tapered' ? stripMaxW * Math.cos(lat0) : stripMaxW;
+          const w1 = appState.sphereMode === 'tapered' ? stripMaxW * Math.cos(lat1) : stripMaxW;
+
+          const piv = new THREE.Group();
+          if (s > 0) piv.position.set(0, 0, segLen);
+          parentS.add(piv);
+          southPivots.push(piv);
+
+          const quad = [
+            [-w0 / 2, 0],
+            [-w1 / 2, segLen],
+            [w1 / 2, segLen],
+            [w0 / 2, 0]
+          ];
+          const mesh = createPolygonMesh(quad, g % 2 === 0 ? '--face-blue' : '--face-cream', false);
+          piv.add(mesh);
+          parentS = piv;
+        }
+
+        sphereGoreNodes[sphereGoreNodes.length - 1].northPivots = northPivots;
+        sphereGoreNodes[sphereGoreNodes.length - 1].southPivots = southPivots;
+        sphereGoreNodes[sphereGoreNodes.length - 1].refSphere = refSphere;
+      }
+
+      return { valid: false };
+    }
+
+    function applyFoldAngle(t) {
+      // t in [0, 1]
+      hingeNodes.forEach((node) => {
+        node.pivot.rotation.x = -node.maxAngle * t;
+      });
+
+      if (sphereGoreNodes.length > 0) {
+        const ref = sphereGoreNodes[0].refSphere;
+        if (ref) ref.visible = t > 0.15;
+        sphereGoreNodes.forEach((g) => {
+          const R = g.R;
+          // Interpolate gore equator position from flatX on XZ plane (t=0) to meridian circle at y=R (t=1)
+          const eqX = g.flatX * (1 - t) + R * Math.sin(g.angleLon) * t;
+          const eqZ = 0 * (1 - t) + R * Math.cos(g.angleLon) * t;
+          const eqY = R * t;
+          g.group.position.set(eqX, eqY, eqZ);
+          g.group.rotation.set(0, g.angleLon * t, 0);
+
+          const stepBend = (Math.PI / 2) / (g.segs / 2);
+          g.northPivots.forEach((piv, idx) => {
+            // Curl upward (+Y) along meridian! Wait: north goes into -Z when flat, lifting toward +Y = negative X rotation?
+            // Wait: at idx=0, equator tangent points straight UP (+Y) when t=1, which is +90° rotation around X (since +Y -> +Z, -Z -> +Y is +PI/2 around X!)
+            if (idx === 0) {
+              piv.rotation.x = (Math.PI / 2) * t;
+            } else {
+              piv.rotation.x = stepBend * t;
+            }
+          });
+          g.southPivots.forEach((piv, idx) => {
+            if (idx === 0) {
+              piv.rotation.x = (-Math.PI / 2) * t;
+            } else {
+              piv.rotation.x = -stepBend * t;
+            }
+          });
+        });
+      }
+    }
+
+    function rebuildActive3DModel() {
+      clearStage();
+      let result = { valid: true };
+
+      if (appState.activeShape === 'cube') {
+        const list = appState.cubeTab === 'all11' ? CUBE_VALID_NETS : CUBE_PUZZLE_NETS;
+        const net = list.find(n => n.id === appState.cubeNetId) || list[0];
+        result = buildCubePolyomino(net.coords);
+      } else if (appState.activeShape === 'cuboid') {
+        result = buildCuboid();
+      } else if (appState.activeShape === 'tetrahedron') {
+        result = buildTetrahedron();
+      } else if (appState.activeShape === 'square_pyramid') {
+        result = buildSquarePyramid();
+      } else if (appState.activeShape === 'triangular_prism') {
+        result = buildTriangularPrism();
+      } else if (appState.activeShape === 'cylinder') {
+        result = buildCylinder();
+      } else if (appState.activeShape === 'cone') {
+        result = buildCone();
+      } else if (appState.activeShape === 'octahedron') {
+        result = buildOctahedron();
+      } else if (appState.activeShape === 'dodecahedron') {
+        result = buildDodecahedron();
+      } else if (appState.activeShape === 'sphere') {
+        result = buildSphereDemo();
+      }
+
+      applyFoldAngle(appState.foldPct / 100);
+      updateValidityBadge(result.valid);
+    }
+
+    // =========================================================================
+    // 5. 2D BLUEPRINT SVG & VARIANT GALLERY RENDERERS
+    // =========================================================================
+    function renderBlueprintSVG() {
+      const svg = document.getElementById('blueprint-svg');
+      const titleEl = document.getElementById('blueprint-title');
+      const tagEl = document.getElementById('blueprint-measure-tag');
+      const legendPath = document.getElementById('legend-path-item');
+      if (!svg || !titleEl || !tagEl) return;
+
+      legendPath.style.display = appState.activeShape === 'cuboid' && appState.cuboidShowPath ? 'inline-flex' : 'none';
+
+      const strokeCut = cssToken('--outline');
+      const strokeFold = cssToken('--tertiary');
+      const fillCream = cssToken('--face-cream');
+      const fillYellow = cssToken('--face-yellow');
+      const fillBlue = cssToken('--face-blue');
+      const fillRed = cssToken('--face-red');
+      const pathCol = cssToken('--error');
+
+      let html = '';
+
+      if (appState.activeShape === 'cube') {
+        const list = appState.cubeTab === 'all11' ? CUBE_VALID_NETS : CUBE_PUZZLE_NETS;
+        const net = list.find(n => n.id === appState.cubeNetId) || list[0];
+        titleEl.textContent = `Cube — ${net.label}`;
+        tagEl.textContent = `${net.family} · 6 Squares`;
+        html = buildPolyominoSVG(net.coords, 560, 260, true);
+      } else if (appState.activeShape === 'cuboid') {
+        const L = appState.cuboidL, W = appState.cuboidW, H = appState.cuboidH;
+        titleEl.textContent = `Cuboid Net (${L} × ${W} × ${H} cm)`;
+        tagEl.textContent = `Surface Area: ${2 * (L*W + L*H + W*H)} cm²`;
+
+        const totalW = appState.cuboidUnfolding === 2 ? (L + W + H) : (L + 2 * H);
+        const totalH = 2 * W + 2 * H;
+        const sc = Math.min(430 / totalW, 195 / totalH);
+        const bw = L * sc, bh = W * sc, hh = H * sc;
+        const topOffset = appState.cuboidUnfolding === 0 ? hh : (hh + bh);
+        const rootX = appState.cuboidUnfolding === 2 ? (280 - (bw + bh) / 2) : (280 - bw / 2);
+        const rootY = 130 - (bh + hh + (appState.cuboidUnfolding === 0 ? bh : hh)) / 2 + topOffset;
+
+        // Draw faces
+        html += `<rect x="${rootX}" y="${rootY}" width="${bw}" height="${bh}" fill="${fillCream}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<rect x="${rootX}" y="${rootY + bh}" width="${bw}" height="${hh}" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<rect x="${rootX}" y="${rootY - hh}" width="${bw}" height="${hh}" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<rect x="${rootX - hh}" y="${rootY}" width="${hh}" height="${bh}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+
+        if (appState.cuboidUnfolding === 2) {
+          html += `<rect x="${rootX + bw}" y="${rootY + bh}" width="${bh}" height="${hh}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        } else {
+          html += `<rect x="${rootX + bw}" y="${rootY}" width="${hh}" height="${bh}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        }
+
+        if (appState.cuboidUnfolding === 0) {
+          html += `<rect x="${rootX}" y="${rootY + bh + hh}" width="${bw}" height="${bh}" fill="${fillRed}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        } else {
+          html += `<rect x="${rootX}" y="${rootY - hh - bh}" width="${bw}" height="${bh}" fill="${fillRed}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        }
+
+        // Dashed fold creases
+        html += `<line x1="${rootX}" y1="${rootY}" x2="${rootX+bw}" y2="${rootY}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        html += `<line x1="${rootX}" y1="${rootY+bh}" x2="${rootX+bw}" y2="${rootY+bh}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        html += `<line x1="${rootX}" y1="${rootY}" x2="${rootX}" y2="${rootY+bh}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        if (appState.cuboidUnfolding === 2) {
+          html += `<line x1="${rootX+bw}" y1="${rootY+bh}" x2="${rootX+bw}" y2="${rootY+bh+hh}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        } else {
+          html += `<line x1="${rootX+bw}" y1="${rootY}" x2="${rootX+bw}" y2="${rootY+bh}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        }
+
+        if (appState.cuboidShowPath) {
+          let x1 = rootX, y1 = rootY + bh, x2 = rootX + bw, y2 = rootY + bh + hh + bh;
+          if (appState.cuboidUnfolding === 1) {
+            x1 = rootX; y1 = rootY + bh;
+            x2 = rootX + bw + hh; y2 = rootY;
+          } else if (appState.cuboidUnfolding === 2) {
+            x1 = rootX; y1 = rootY + bh;
+            x2 = rootX + bw + bh; y2 = rootY + bh + hh;
+          }
+          html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${pathCol}" stroke-width="3.5"/>`;
+          html += `<circle cx="${x1}" cy="${y1}" r="5.5" fill="${strokeCut}"/>`;
+          html += `<circle cx="${x2}" cy="${y2}" r="6" fill="${pathCol}"/>`;
+          html += `<text x="${x1 - 8}" y="${y1 + 16}" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="${strokeCut}">ANT</text>`;
+          html += `<text x="${x2 + 8}" y="${y2 + 4}" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" fill="${pathCol}">LADDU</text>`;
+        }
+
+        // Dimension labels
+        html += `<text x="${rootX + bw/2}" y="${rootY + bh/2 + 4}" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="${strokeCut}">${L} × ${W} cm</text>`;
+      } else if (appState.activeShape === 'tetrahedron') {
+        const net = TETRA_NETS.find(n => n.id === appState.tetraNetId) || TETRA_NETS[0];
+        titleEl.textContent = `Regular Tetrahedron — ${net.label}`;
+        tagEl.textContent = `4 Equilateral Triangles`;
+        const s = 92;
+        const h = s * Math.sqrt(3) / 2;
+        if (appState.tetraNetId === 't1') {
+          const cx = 280, cy = 155;
+          html += `<polygon points="${cx-s},${cy+h/2} ${cx+s},${cy+h/2} ${cx},${cy-1.5*h}" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+          html += `<polygon points="${cx-s/2},${cy-h/2} ${cx+s/2},${cy-h/2} ${cx},${cy+h/2}" fill="${fillCream}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        } else if (appState.tetraNetId === 't2') {
+          const x0 = 150, y0 = 190;
+          html += `<polygon points="${x0},${y0} ${x0+s},${y0} ${x0+s/2},${y0-h}" fill="${fillCream}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+          html += `<polygon points="${x0+s/2},${y0-h} ${x0+1.5*s},${y0-h} ${x0+s},${y0}" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+          html += `<polygon points="${x0+s},${y0} ${x0+2*s},${y0} ${x0+1.5*s},${y0-h}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+          html += `<polygon points="${x0+1.5*s},${y0-h} ${x0+2.5*s},${y0-h} ${x0+2*s},${y0}" fill="${fillRed}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+          html += `<line x1="${x0+s/2}" y1="${y0-h}" x2="${x0+s}" y2="${y0}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+          html += `<line x1="${x0+s}" y1="${y0}" x2="${x0+1.5*s}" y2="${y0-h}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+          html += `<line x1="${x0+1.5*s}" y1="${y0-h}" x2="${x0+2*s}" y2="${y0}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        } else {
+          // 4-fan around a center vertex (240 deg)
+          const cx = 280, cy = 190;
+          for (let k = 0; k < 4; k++) {
+            const a1 = Math.PI + k * (Math.PI / 3);
+            const a2 = Math.PI + (k + 1) * (Math.PI / 3);
+            const x1 = cx + s * Math.cos(a1), y1 = cy + s * Math.sin(a1);
+            const x2 = cx + s * Math.cos(a2), y2 = cy + s * Math.sin(a2);
+            html += `<polygon points="${cx},${cy} ${x1},${y1} ${x2},${y2}" fill="${k===3 ? fillRed : fillYellow}" fill-opacity="0.5" stroke="${strokeCut}" stroke-width="2.5"/>`;
+          }
+          html += `<text x="280" y="232" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="${pathCol}">4 triangles sharing 1 vertex overlap when folded!</text>`;
+        }
+      } else if (appState.activeShape === 'square_pyramid') {
+        titleEl.textContent = `Square Pyramid Net`;
+        tagEl.textContent = `1 Square + 4 Congruent Triangles`;
+        const b = 76;
+        const tip = 72;
+        const cx = 280, cy = 135;
+        html += `<polygon points="${cx-b/2},${cy-b/2} ${cx+b/2},${cy-b/2} ${cx},${cy-b/2-tip}" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<polygon points="${cx+b/2},${cy-b/2} ${cx+b/2},${cy+b/2} ${cx+b/2+tip},${cy}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<polygon points="${cx-b/2},${cy+b/2} ${cx+b/2},${cy+b/2} ${cx},${cy+b/2+tip}" fill="${fillRed}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<polygon points="${cx-b/2},${cy-b/2} ${cx-b/2},${cy+b/2} ${cx-b/2-tip},${cy}" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<rect x="${cx-b/2}" y="${cy-b/2}" width="${b}" height="${b}" fill="${fillCream}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+      } else if (appState.activeShape === 'triangular_prism') {
+        titleEl.textContent = `Triangular Prism Net`;
+        tagEl.textContent = `3 Rectangles + 2 Equilateral Triangles`;
+        const w = 70, len = 104, th = w * Math.sqrt(3) / 2;
+        const cx = 280, cy = 135;
+        html += `<rect x="${cx-w*1.5}" y="${cy-len/2}" width="${w}" height="${len}" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<rect x="${cx-w*0.5}" y="${cy-len/2}" width="${w}" height="${len}" fill="${fillCream}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<rect x="${cx+w*0.5}" y="${cy-len/2}" width="${w}" height="${len}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<polygon points="${cx-w*0.5},${cy-len/2} ${cx+w*0.5},${cy-len/2} ${cx},${cy-len/2-th}" fill="${fillRed}" fill-opacity="0.4" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<polygon points="${cx-w*0.5},${cy+len/2} ${cx+w*0.5},${cy+len/2} ${cx},${cy+len/2+th}" fill="${fillRed}" fill-opacity="0.4" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<line x1="${cx-w*0.5}" y1="${cy-len/2}" x2="${cx-w*0.5}" y2="${cy+len/2}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        html += `<line x1="${cx+w*0.5}" y1="${cy-len/2}" x2="${cx+w*0.5}" y2="${cy+len/2}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        html += `<line x1="${cx-w*0.5}" y1="${cy-len/2}" x2="${cx+w*0.5}" y2="${cy-len/2}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+        html += `<line x1="${cx-w*0.5}" y1="${cy+len/2}" x2="${cx+w*0.5}" y2="${cy+len/2}" stroke="${strokeFold}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+      } else if (appState.activeShape === 'cylinder') {
+        const r = appState.cylRadius, h = appState.cylHeight;
+        const circ = (2 * Math.PI * r).toFixed(2);
+        titleEl.textContent = `Cylinder Net (2πr × h)`;
+        tagEl.textContent = `Width = ${circ} · Height = ${h.toFixed(1)}`;
+        const sc = Math.min(340 / (2 * Math.PI * r), 110 / (h + 4 * r));
+        const rw = 2 * Math.PI * r * sc;
+        const rh = h * sc;
+        const rr = r * sc;
+        const cx = 280, cy = 135;
+        html += `<rect x="${cx-rw/2}" y="${cy-rh/2}" width="${rw}" height="${rh}" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<circle cx="${cx}" cy="${cy-rh/2-rr}" r="${rr}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<circle cx="${cx}" cy="${cy+rh/2+rr}" r="${rr}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<text x="${cx}" y="${cy+4}" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="700" fill="${strokeCut}">Width = 2πr ≈ ${circ}</text>`;
+        html += `<text x="${cx + rw/2 + 10}" y="${cy+4}" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="${strokeCut}">h = ${h.toFixed(1)}</text>`;
+      } else if (appState.activeShape === 'cone') {
+        const r = appState.coneRadius, l = Math.max(appState.coneSlant, r + 0.25);
+        const deg = ((360 * r) / l).toFixed(1);
+        titleEl.textContent = `Cone Net (Sector + Base)`;
+        tagEl.textContent = `Sector Angle θ = ${deg}° · Slant l = ${l.toFixed(1)}`;
+        const theta = (2 * Math.PI * r) / l;
+        const sc = 135 / (l + 2 * r * 0.65);
+        const Lpx = l * sc;
+        const Rpx = r * sc;
+        const ox = 280, oy = 32;
+        const aStart = Math.PI / 2 - theta / 2;
+        const aEnd = Math.PI / 2 + theta / 2;
+        const x1 = ox + Lpx * Math.cos(aStart), y1 = oy + Lpx * Math.sin(aStart);
+        const x2 = ox + Lpx * Math.cos(aEnd), y2 = oy + Lpx * Math.sin(aEnd);
+        const largeArc = theta > Math.PI ? 1 : 0;
+        html += `<path d="M ${ox} ${oy} L ${x1} ${y1} A ${Lpx} ${Lpx} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${fillYellow}" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<circle cx="${ox}" cy="${oy + Lpx + Rpx}" r="${Rpx}" fill="${fillBlue}" fill-opacity="0.35" stroke="${strokeCut}" stroke-width="2.5"/>`;
+        html += `<circle cx="${ox}" cy="${oy}" r="4.5" fill="${strokeCut}"/>`;
+        html += `<text x="${ox + 10}" y="${oy + 4}" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="${strokeCut}">O (Apex)</text>`;
+        html += `<text x="${(ox+x1)/2 + 10}" y="${(oy+y1)/2}" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" fill="${strokeCut}">l = ${l.toFixed(1)}</text>`;
+      } else if (appState.activeShape === 'octahedron') {
+        const net = OCTA_NETS.find(n => n.id === appState.octaNetId) || OCTA_NETS[0];
+        titleEl.textContent = `Octahedron — ${net.label}`;
+        tagEl.textContent = `8 Equilateral Triangles · 11 Possible Nets`;
+        const s = 68, h = s * Math.sqrt(3) / 2;
+        if (appState.octaNetId === 'o1') {
+          const x0 = 135, y0 = 165;
+          for (let i = 0; i < 6; i++) {
+            const up = i % 2 === 0;
+            const bx = x0 + i * (s / 2);
+            const pts = up
+              ? `${bx},${y0} ${bx+s},${y0} ${bx+s/2},${y0-h}`
+              : `${bx},${y0-h} ${bx+s},${y0-h} ${bx+s/2},${y0}`;
+            html += `<polygon points="${pts}" fill="${up ? fillYellow : fillBlue}" fill-opacity="${up ? 1 : 0.35}" stroke="${strokeCut}" stroke-width="2.2"/>`;
+          }
+          // Top cap & Bottom cap
+          html += `<polygon points="${x0+s},${y0-h} ${x0+2*s},${y0-h} ${x0+1.5*s},${y0-2*h}" fill="${fillRed}" fill-opacity="0.45" stroke="${strokeCut}" stroke-width="2.2"/>`;
+          html += `<polygon points="${x0+2*s},${y0} ${x0+3*s},${y0} ${x0+2.5*s},${y0+h}" fill="${fillRed}" fill-opacity="0.45" stroke="${strokeCut}" stroke-width="2.2"/>`;
+        } else {
+          // Twin 4-triangle fans
+          const drawTri = (pts, col) => `<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${col}" fill-opacity="0.65" stroke="${strokeCut}" stroke-width="2.2"/>`;
+          const x0 = 165, y0 = 140;
+          html += drawTri([[x0,y0],[x0+s,y0],[x0+s/2,y0-h]], fillCream);
+          html += drawTri([[x0,y0],[x0+s,y0],[x0+s/2,y0+h]], fillYellow);
+          html += drawTri([[x0+s/2,y0-h],[x0+1.5*s,y0-h],[x0+s,y0]], fillBlue);
+          html += drawTri([[x0+s/2,y0+h],[x0+1.5*s,y0+h],[x0+s,y0]], fillYellow);
+          html += drawTri([[x0+s,y0],[x0+2*s,y0],[x0+1.5*s,y0-h]], fillRed);
+          html += drawTri([[x0+s,y0],[x0+2*s,y0],[x0+1.5*s,y0+h]], fillRed);
+          html += drawTri([[x0+1.5*s,y0-h],[x0+2.5*s,y0-h],[x0+2*s,y0]], fillCream);
+          html += drawTri([[x0+1.5*s,y0+h],[x0+2.5*s,y0+h],[x0+2*s,y0]], fillYellow);
+        }
+      } else if (appState.activeShape === 'dodecahedron') {
+        titleEl.textContent = `Dodecahedron Twin-Flower Net`;
+        tagEl.textContent = `12 Regular Pentagons · 43,380 Nets`;
+        // Project two flowers of 6 pentagons cleanly
+        const drawPent = (cx, cy, r, rot, col) => {
+          const pts = [];
+          for (let k = 0; k < 5; k++) {
+            const a = rot + (k * 2 * Math.PI) / 5;
+            pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+          }
+          return `<polygon points="${pts.join(' ')}" fill="${col}" fill-opacity="0.7" stroke="${strokeCut}" stroke-width="2"/>`;
+        };
+        const r = 24;
+        const ap = r * Math.cos(Math.PI / 5);
+        const c1x = 195, c1y = 135;
+        html += drawPent(c1x, c1y, r, -Math.PI / 2, fillYellow);
+        for (let k = 0; k < 5; k++) {
+          const ang = -Math.PI / 2 + Math.PI / 5 + (k * 2 * Math.PI) / 5;
+          html += drawPent(c1x + 2 * ap * Math.cos(ang), c1y + 2 * ap * Math.sin(ang), r, ang + Math.PI, k === 1 ? fillBlue : fillCream);
+        }
+        const c2x = 365, c2y = 135;
+        html += drawPent(c2x, c2y, r, Math.PI / 2, fillYellow);
+        for (let k = 0; k < 5; k++) {
+          const ang = Math.PI / 2 + Math.PI / 5 + (k * 2 * Math.PI) / 5;
+          html += drawPent(c2x + 2 * ap * Math.cos(ang), c2y + 2 * ap * Math.sin(ang), r, ang + Math.PI, k === 3 ? fillRed : fillCream);
+        }
+      } else if (appState.activeShape === 'sphere') {
+        titleEl.textContent = `Sphere Gore Approximation (${appState.sphereGores} Strips)`;
+        tagEl.textContent = appState.sphereMode === 'tapered' ? `Gaps Appear Near Poles` : `Overlaps & Wrinkles`;
+        const N = appState.sphereGores;
+        const stripW = Math.min(34, 420 / N);
+        const startX = 280 - (N * stripW) / 2;
+        for (let g = 0; g < N; g++) {
+          const mx = startX + (g + 0.5) * stripW;
+          if (appState.sphereMode === 'tapered') {
+            html += `<path d="M ${mx - stripW/2} 135 Q ${mx - stripW*0.35} 65 ${mx} 28 Q ${mx + stripW*0.35} 65 ${mx + stripW/2} 135 Q ${mx + stripW*0.35} 205 ${mx} 242 Q ${mx - stripW*0.35} 205 ${mx - stripW/2} 135 Z" fill="${g%2===0 ? fillYellow : fillBlue}" fill-opacity="0.55" stroke="${strokeCut}" stroke-width="1.8"/>`;
+          } else {
+            html += `<rect x="${mx - stripW/2}" y="28" width="${stripW}" height="214" fill="${g%2===0 ? fillYellow : fillRed}" fill-opacity="0.45" stroke="${strokeCut}" stroke-width="1.8"/>`;
+          }
+        }
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function buildPolyominoSVG(coords, w, h, showCreases) {
+      const strokeCut = cssToken('--outline');
+      const strokeFold = cssToken('--tertiary');
+      const fillCream = cssToken('--face-cream');
+      const fillYellow = cssToken('--face-yellow');
+
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      coords.forEach(([x, z]) => {
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+      });
+      const cols = maxX - minX + 1;
+      const rows = maxZ - minZ + 1;
+      const cell = Math.min((w - 40) / cols, (h - 24) / rows);
+      const ox = w / 2 - (cols * cell) / 2;
+      const oy = h / 2 - (rows * cell) / 2;
+
+      const set = new Set(coords.map(([x, z]) => `${x},${z}`));
+      let svgOut = '';
+      coords.forEach(([x, z], idx) => {
+        const px = ox + (x - minX) * cell;
+        const py = oy + (z - minZ) * cell;
+        svgOut += `<rect x="${px}" y="${py}" width="${cell}" height="${cell}" fill="${idx === 0 ? fillYellow : fillCream}" stroke="none"/>`;
+      });
+      // Draw shared creases dashed, outer edges solid
+      coords.forEach(([x, z]) => {
+        const px = ox + (x - minX) * cell;
+        const py = oy + (z - minZ) * cell;
+        const edges = [
+          { nx: x, nz: z - 1, x1: px, y1: py, x2: px + cell, y2: py },
+          { nx: x + 1, nz: z, x1: px + cell, y1: py, x2: px + cell, y2: py + cell },
+          { nx: x, nz: z + 1, x1: px, y1: py + cell, x2: px + cell, y2: py + cell },
+          { nx: x - 1, nz: z, x1: px, y1: py, x2: px, y2: py + cell }
+        ];
+        edges.forEach((e) => {
+          if (set.has(`${e.nx},${e.nz}`)) {
+            if (showCreases) {
+              svgOut += `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${strokeFold}" stroke-width="2" stroke-dasharray="5 3"/>`;
+            }
+          } else {
+            svgOut += `<line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${strokeCut}" stroke-width="2.5" stroke-linecap="square"/>`;
+          }
+        });
+      });
+      return svgOut;
+    }
+
+    function renderVariantGallery() {
+      const sec = document.getElementById('variant-section');
+      const tabs = document.getElementById('variant-tabs');
+      const grid = document.getElementById('variant-grid');
+      if (!sec || !tabs || !grid) return;
+
+      if (appState.activeShape === 'cube') {
+        sec.style.display = 'block';
+        tabs.innerHTML = `
+          <button type="button" class="btn btn-sm ${appState.cubeTab === 'all11' ? 'is-active' : ''}" onclick="setCubeTab('all11')">All 11 Valid Nets</button>
+          <button type="button" class="btn btn-sm ${appState.cubeTab === 'puzzles' ? 'is-active' : ''}" onclick="setCubeTab('puzzles')">Figure It Out Tests (i)–(vi)</button>
+        `;
+        const list = appState.cubeTab === 'all11' ? CUBE_VALID_NETS : CUBE_PUZZLE_NETS;
+        grid.innerHTML = list.map((n) => `
+          <button type="button" class="variant-card ${appState.cubeNetId === n.id ? 'is-active' : ''}" onclick="selectCubeNet('${n.id}')">
+            <svg class="variant-thumb" viewBox="0 0 120 72" aria-hidden="true">${buildPolyominoSVG(n.coords, 120, 72, false)}</svg>
+            <div class="variant-card-label">
+              <span>${n.label}</span>
+              <span>${n.valid ? 'OK' : 'FAIL'}</span>
+            </div>
+          </button>
+        `).join('');
+      } else if (appState.activeShape === 'tetrahedron') {
+        sec.style.display = 'block';
+        tabs.innerHTML = `<span class="toolbar-label">Tetrahedron Net Variants (Only 2 Valid)</span>`;
+        grid.innerHTML = TETRA_NETS.map((n) => `
+          <button type="button" class="variant-card ${appState.tetraNetId === n.id ? 'is-active' : ''}" onclick="selectTetraNet('${n.id}')">
+            <div class="variant-card-label">
+              <span>${n.label}</span>
+              <span>${n.valid ? 'OK' : 'FAIL'}</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--on-surface-variant);">${n.valid ? 'Valid net' : 'Overlaps'}</div>
+          </button>
+        `).join('');
+      } else if (appState.activeShape === 'octahedron') {
+        sec.style.display = 'block';
+        tabs.innerHTML = `<span class="toolbar-label">Octahedron Nets (2 of 11 Distinct Nets)</span>`;
+        grid.innerHTML = OCTA_NETS.map((n) => `
+          <button type="button" class="variant-card ${appState.octaNetId === n.id ? 'is-active' : ''}" onclick="selectOctaNet('${n.id}')">
+            <div class="variant-card-label">
+              <span>${n.label}</span>
+              <span>OK</span>
+            </div>
+            <div style="font-size: 0.75rem; color: var(--on-surface-variant);">8 triangles</div>
+          </button>
+        `).join('');
+      } else {
+        sec.style.display = 'none';
+      }
+    }
+
+    // =========================================================================
+    // 6. DYNAMIC PARAMETERS & TOPOLOGY READOUTS
+    // =========================================================================
+    function renderDynamicParams() {
+      const container = document.getElementById('dynamic-params-body');
+      if (!container) return;
+
+      const s = appState.activeShape;
+      if (s === 'cube') {
+        const list = appState.cubeTab === 'all11' ? CUBE_VALID_NETS : CUBE_PUZZLE_NETS;
+        const net = list.find(n => n.id === appState.cubeNetId) || list[0];
+        container.innerHTML = `
+          <div class="callout-note ${net.valid ? '' : 'error-note'}">
+            ${net.valid
+              ? `<strong>${net.label}</strong> (${net.family} family): folds cleanly into all 6 distinct faces of a cube. Try all 11 valid nets or test invalid candidates in the gallery.`
+              : `<strong>${net.label}:</strong> ${net.note} Fold to 100% to see colliding faces highlighted in red.`
+            }
+          </div>
+        `;
+      } else if (s === 'cuboid') {
+        const L = appState.cuboidL, W = appState.cuboidW, H = appState.cuboidH;
+        const d0 = Math.sqrt(L * L + (W + H) * (W + H));
+        const d1 = Math.sqrt((L + H) * (L + H) + W * W);
+        const d2 = Math.sqrt((L + W) * (L + W) + H * H);
+        const minD = Math.min(d0, d1, d2);
+        container.innerHTML = `
+          <div class="control-stack">
+            <div class="action-row">
+              <button type="button" class="btn btn-sm" onclick="setCuboidPreset(5, 3, 1)">Chapter 5×3×1 cm</button>
+              <button type="button" class="btn btn-sm" onclick="setCuboidPreset(6, 3, 2)">Chapter 6×3×2 cm</button>
+            </div>
+            <div class="input-row">
+              <label class="input-label" for="cuboid-l"><span>Length (L)</span><span>${L} cm</span></label>
+              <input type="range" id="cuboid-l" min="2" max="8" step="0.5" value="${L}" oninput="updateCuboidDim('L', this.value)">
+            </div>
+            <div class="input-row">
+              <label class="input-label" for="cuboid-w"><span>Width (W)</span><span>${W} cm</span></label>
+              <input type="range" id="cuboid-w" min="1" max="6" step="0.5" value="${W}" oninput="updateCuboidDim('W', this.value)">
+            </div>
+            <div class="input-row">
+              <label class="input-label" for="cuboid-h"><span>Height (H)</span><span>${H} cm</span></label>
+              <input type="range" id="cuboid-h" min="1" max="5" step="0.5" value="${H}" oninput="updateCuboidDim('H', this.value)">
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn btn-sm ${appState.cuboidShowPath ? 'is-active' : ''}" onclick="toggleCuboidPath()">Ant &amp; Laddu Path</button>
+            </div>
+            ${appState.cuboidShowPath ? `
+              <div class="action-row">
+                <button type="button" class="btn btn-sm ${appState.cuboidUnfolding === 0 ? 'is-active' : ''}" onclick="setCuboidUnfolding(0)">Front→Top (${d0.toFixed(2)})</button>
+                <button type="button" class="btn btn-sm ${appState.cuboidUnfolding === 1 ? 'is-active' : ''}" onclick="setCuboidUnfolding(1)">Bot→Right (${d1.toFixed(2)})</button>
+                <button type="button" class="btn btn-sm ${appState.cuboidUnfolding === 2 ? 'is-active' : ''}" onclick="setCuboidUnfolding(2)">Front→Right (${d2.toFixed(2)})</button>
+              </div>
+              <div class="callout-note">
+                Shortest corner-to-corner surface walk is <strong>${minD.toFixed(2)} cm</strong> (unfolding across the two smallest dimensions).
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (s === 'tetrahedron') {
+        const net = TETRA_NETS.find(n => n.id === appState.tetraNetId) || TETRA_NETS[0];
+        container.innerHTML = `<div class="callout-note ${net.valid ? '' : 'error-note'}">${net.note}</div>`;
+      } else if (s === 'square_pyramid') {
+        container.innerHTML = `
+          <div class="control-stack">
+            <div class="input-row">
+              <label class="input-label" for="pyr-b"><span>Square Base Side</span><span>${appState.pyramidBase.toFixed(1)}</span></label>
+              <input type="range" id="pyr-b" min="1.2" max="3.0" step="0.1" value="${appState.pyramidBase}" oninput="updatePyramidDim('b', this.value)">
+            </div>
+            <div class="input-row">
+              <label class="input-label" for="pyr-h"><span>Apex Height</span><span>${appState.pyramidHeight.toFixed(2)}</span></label>
+              <input type="range" id="pyr-h" min="0.8" max="2.8" step="0.05" value="${appState.pyramidHeight}" oninput="updatePyramidDim('h', this.value)">
+            </div>
+            <button type="button" class="btn btn-sm" onclick="setEquilateralPyramid()">Snap to Equilateral Faces (J1)</button>
+          </div>
+        `;
+      } else if (s === 'triangular_prism') {
+        container.innerHTML = `
+          <div class="control-stack">
+            <div class="input-row">
+              <label class="input-label" for="pri-s"><span>Triangle Side</span><span>${appState.prismSide.toFixed(1)}</span></label>
+              <input type="range" id="pri-s" min="1.2" max="2.6" step="0.1" value="${appState.prismSide}" oninput="updatePrismDim('s', this.value)">
+            </div>
+            <div class="input-row">
+              <label class="input-label" for="pri-l"><span>Prism Length</span><span>${appState.prismLen.toFixed(1)}</span></label>
+              <input type="range" id="pri-l" min="1.5" max="4.0" step="0.1" value="${appState.prismLen}" oninput="updatePrismDim('l', this.value)">
+            </div>
+          </div>
+        `;
+      } else if (s === 'cylinder') {
+        const circ = (2 * Math.PI * appState.cylRadius).toFixed(2);
+        container.innerHTML = `
+          <div class="control-stack">
+            <div class="input-row">
+              <label class="input-label" for="cyl-r"><span>Base Radius (r)</span><span>${appState.cylRadius.toFixed(2)}</span></label>
+              <input type="range" id="cyl-r" min="0.6" max="1.5" step="0.05" value="${appState.cylRadius}" oninput="updateCylDim('r', this.value)">
+            </div>
+            <div class="input-row">
+              <label class="input-label" for="cyl-h"><span>Cylinder Height (h)</span><span>${appState.cylHeight.toFixed(1)}</span></label>
+              <input type="range" id="cyl-h" min="1.2" max="3.4" step="0.1" value="${appState.cylHeight}" oninput="updateCylDim('h', this.value)">
+            </div>
+            <div class="callout-note">Unrolled rectangle sidelengths: <strong>2πr ≈ ${circ}</strong> by <strong>h = ${appState.cylHeight.toFixed(1)}</strong>.</div>
+          </div>
+        `;
+      } else if (s === 'cone') {
+        const deg = ((360 * appState.coneRadius) / Math.max(appState.coneSlant, appState.coneRadius + 0.25)).toFixed(1);
+        container.innerHTML = `
+          <div class="control-stack">
+            <div class="input-row">
+              <label class="input-label" for="cone-r"><span>Base Radius (r)</span><span>${appState.coneRadius.toFixed(2)}</span></label>
+              <input type="range" id="cone-r" min="0.6" max="1.6" step="0.05" value="${appState.coneRadius}" oninput="updateConeDim('r', this.value)">
+            </div>
+            <div class="input-row">
+              <label class="input-label" for="cone-l"><span>Slant Height (l)</span><span>${appState.coneSlant.toFixed(2)}</span></label>
+              <input type="range" id="cone-l" min="1.5" max="3.2" step="0.05" value="${appState.coneSlant}" oninput="updateConeDim('l', this.value)">
+            </div>
+            <div class="callout-note">Sector central angle: <strong>θ = 360° × (r / l) = ${deg}°</strong>.</div>
+          </div>
+        `;
+      } else if (s === 'octahedron') {
+        const net = OCTA_NETS.find(n => n.id === appState.octaNetId) || OCTA_NETS[0];
+        container.innerHTML = `<div class="callout-note">${net.note} Just like the cube, an octahedron has <strong>11</strong> distinct nets.</div>`;
+      } else if (s === 'dodecahedron') {
+        container.innerHTML = `<div class="callout-note">Twin-flower net of 12 congruent regular pentagons. Every vertex meets 3 pentagons at <strong>108°</strong> interior angles, leaving a 36° gap that closes at <strong>63.43°</strong> per hinge.</div>`;
+      } else if (s === 'sphere') {
+        container.innerHTML = `
+          <div class="control-stack">
+            <div class="input-row">
+              <label class="input-label" for="sph-g"><span>Paper Gore Strips (N)</span><span>${appState.sphereGores}</span></label>
+              <input type="range" id="sph-g" min="4" max="16" step="2" value="${appState.sphereGores}" oninput="updateSphereGores(this.value)">
+            </div>
+            <div class="action-row">
+              <button type="button" class="btn btn-sm ${appState.sphereMode === 'tapered' ? 'is-active' : ''}" onclick="setSphereMode('tapered')">Tapered Gores (Gaps)</button>
+              <button type="button" class="btn btn-sm ${appState.sphereMode === 'cylindrical' ? 'is-active' : ''}" onclick="setSphereMode('cylindrical')">Wide Strips (Overlaps)</button>
+            </div>
+            <div class="callout-note error-note">
+              Watch at 100% wrap: flat paper strips either leave V-shaped gaps between gores or bunch and overlap toward the poles.
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function updateTopologyReadouts() {
+      const info = SHAPE_CATALOG.find(x => x.id === appState.activeShape) || SHAPE_CATALOG[0];
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('fig-faces', info.faces);
+      setTxt('fig-edges', info.edges);
+      setTxt('fig-vertices', info.vertices);
+      setTxt('fig-nets', info.netsCount);
+      setTxt('fig-faces-note', info.facesNote);
+      setTxt('fig-edges-note', info.edgesNote);
+      setTxt('fig-vertices-note', info.verticesNote);
+      setTxt('fig-nets-note', info.netsNote);
+
+      const eulerEl = document.getElementById('euler-callout');
+      if (eulerEl) eulerEl.innerHTML = info.eulerText;
+
+      const stageTitle = document.getElementById('stage-solid-title');
+      if (stageTitle) {
+        if (appState.activeShape === 'cube') {
+          const list = appState.cubeTab === 'all11' ? CUBE_VALID_NETS : CUBE_PUZZLE_NETS;
+          const net = list.find(n => n.id === appState.cubeNetId) || list[0];
+          stageTitle.textContent = `Cube — ${net.label}`;
+        } else {
+          stageTitle.textContent = info.name;
+        }
+      }
+    }
+
+    function updateValidityBadge(isValid) {
+      const el = document.getElementById('stage-validity-badge');
+      if (!el) return;
+      if (appState.activeShape === 'sphere') {
+        el.className = 'status-badge invalid';
+        el.textContent = 'No Exact Flat Net (Curved)';
+      } else if (isValid) {
+        el.className = 'status-badge valid';
+        el.textContent = 'Valid Net · Folds Cleanly';
+      } else {
+        el.className = 'status-badge invalid';
+        el.textContent = 'Invalid Net · Faces Overlap';
+      }
+    }
+
+    function updateFoldBadges() {
+      const pct = Math.round(appState.foldPct);
+      const badge = document.getElementById('stage-fold-badge');
+      if (badge) badge.textContent = `Fold: ${pct}%`;
+
+      const readout = document.getElementById('fold-angle-readout');
+      if (readout) {
+        const info = SHAPE_CATALOG.find(x => x.id === appState.activeShape);
+        readout.textContent = `${pct}% (${info ? info.foldAngleDeg : '90°'})`;
+      }
+    }
+
+    function updatePlayButtonUI() {
+      const btn = document.getElementById('btn-play-fold');
+      if (btn) btn.textContent = appState.playing ? 'Pause' : 'Play Fold';
+    }
+
+    // =========================================================================
+    // 7. SECTION 2 & 3 RENDERERS (PROFILES, n-GON RULE, REFERENCE MATRIX)
+    // =========================================================================
+    function renderProfileCards() {
+      const info = SHAPE_CATALOG.find(x => x.id === appState.activeShape) || SHAPE_CATALOG[0];
+      const heading = document.getElementById('profile-solid-heading');
+      const note = document.getElementById('profile-puzzle-note');
+      if (heading) heading.textContent = `Front, Top & Side Profiles: ${info.name}`;
+      if (note) note.textContent = info.profileNote;
+
+      const capF = document.getElementById('cap-profile-front');
+      const capT = document.getElementById('cap-profile-top');
+      const capS = document.getElementById('cap-profile-side');
+      if (capF) capF.textContent = info.profiles.front;
+      if (capT) capT.textContent = info.profiles.top;
+      if (capS) capS.textContent = info.profiles.side;
+
+      const stroke = cssToken('--outline');
+      const fillA = cssToken('--face-yellow');
+      const fillB = cssToken('--face-blue');
+      const fillC = cssToken('--face-cream');
+
+      const drawShape = (kind, fill) => {
+        if (kind === 'square') return `<rect x="30" y="15" width="60" height="60" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+        if (kind === 'rect') return `<rect x="20" y="25" width="80" height="40" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+        if (kind === 'rectTall') return `<rect x="35" y="15" width="50" height="60" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+        if (kind === 'tri') return `<polygon points="60,12 22,76 98,76" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+        if (kind === 'circle') return `<circle cx="60" cy="45" r="32" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+        if (kind === 'sqDiag') return `<rect x="30" y="15" width="60" height="60" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><line x1="30" y1="15" x2="90" y2="75" stroke="${stroke}" stroke-width="1.8"/><line x1="90" y1="15" x2="30" y2="75" stroke="${stroke}" stroke-width="1.8"/>`;
+        if (kind === 'diamond') return `<polygon points="60,10 96,45 60,80 24,45" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/><line x1="24" y1="45" x2="96" y2="45" stroke="${stroke}" stroke-width="1.8"/>`;
+        if (kind === 'decagon') {
+          const pts = [];
+          for (let i = 0; i < 10; i++) {
+            const a = (i * 2 * Math.PI) / 10;
+            pts.push(`${(60 + 34 * Math.cos(a)).toFixed(1)},${(45 + 34 * Math.sin(a)).toFixed(1)}`);
+          }
+          return `<polygon points="${pts.join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+        }
+        return `<circle cx="60" cy="45" r="30" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+      };
+
+      const presets = {
+        cube: ['square', 'square', 'square'],
+        cuboid: ['rect', 'rect', 'rectTall'],
+        tetrahedron: ['tri', 'tri', 'tri'],
+        square_pyramid: ['tri', 'sqDiag', 'tri'],
+        triangular_prism: ['tri', 'rect', 'rect'],
+        cylinder: ['rectTall', 'circle', 'rectTall'],
+        cone: ['tri', 'circle', 'tri'],
+        octahedron: ['diamond', 'sqDiag', 'diamond'],
+        dodecahedron: ['decagon', 'decagon', 'decagon'],
+        sphere: ['circle', 'circle', 'circle']
+      };
+      const [f, t, sd] = presets[appState.activeShape] || presets.cube;
+      const svgF = document.getElementById('svg-profile-front');
+      const svgT = document.getElementById('svg-profile-top');
+      const svgS = document.getElementById('svg-profile-side');
+      if (svgF) svgF.innerHTML = drawShape(f, fillA);
+      if (svgT) svgT.innerHTML = drawShape(t, fillB);
+      if (svgS) svgS.innerHTML = drawShape(sd, fillC);
+    }
+
+    function renderNgonSection() {
+      const n = appState.ngonSides;
+      const names = {3:'Triangle',4:'Square',5:'Pentagon',6:'Hexagon',7:'Heptagon',8:'Octagon',9:'Nonagon',10:'Decagon',11:'Hendecagon',12:'Dodecagon'};
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+
+      setTxt('ngon-n-heading', n);
+      setTxt('ngon-name-label', `${names[n] || n + '-gon'} (n = ${n})`);
+      setTxt('prism-title-label', `${n}-Sided Prism`);
+      setTxt('pyramid-title-label', `${n}-Sided Pyramid`);
+
+      setTxt('prism-f', n + 2);
+      setTxt('prism-e', 3 * n);
+      setTxt('prism-v', 2 * n);
+
+      setTxt('pyramid-f', n + 1);
+      setTxt('pyramid-e', 2 * n);
+      setTxt('pyramid-v', n + 1);
+
+      const stroke = cssToken('--outline');
+      const fillY = cssToken('--face-yellow');
+      const fillB = cssToken('--face-blue');
+      const fillC = cssToken('--face-cream');
+
+      // Draw schematic prism & pyramid
+      const svgP = document.getElementById('svg-ngon-prism');
+      const svgY = document.getElementById('svg-ngon-pyramid');
+      if (svgP) {
+        const topPts = [], botPts = [];
+        for (let i = 0; i < n; i++) {
+          const a = (i * 2 * Math.PI) / n - Math.PI / 2;
+          topPts.push([90 + 48 * Math.cos(a), 32 + 16 * Math.sin(a)]);
+          botPts.push([90 + 48 * Math.cos(a), 90 + 16 * Math.sin(a)]);
+        }
+        let s = `<polygon points="${botPts.map(p=>p.join(',')).join(' ')}" fill="${fillC}" stroke="${stroke}" stroke-width="1.8"/>`;
+        for (let i = 0; i < n; i++) {
+          s += `<line x1="${topPts[i][0].toFixed(1)}" y1="${topPts[i][1].toFixed(1)}" x2="${botPts[i][0].toFixed(1)}" y2="${botPts[i][1].toFixed(1)}" stroke="${stroke}" stroke-width="1.5"/>`;
+        }
+        s += `<polygon points="${topPts.map(p=>p.join(',')).join(' ')}" fill="${fillY}" fill-opacity="0.85" stroke="${stroke}" stroke-width="2"/>`;
+        svgP.innerHTML = s;
+      }
+      if (svgY) {
+        const basePts = [];
+        for (let i = 0; i < n; i++) {
+          const a = (i * 2 * Math.PI) / n - Math.PI / 2;
+          basePts.push([90 + 50 * Math.cos(a), 90 + 18 * Math.sin(a)]);
+        }
+        const apex = [90, 14];
+        let s = `<polygon points="${basePts.map(p=>p.join(',')).join(' ')}" fill="${fillB}" fill-opacity="0.3" stroke="${stroke}" stroke-width="2"/>`;
+        for (let i = 0; i < n; i++) {
+          s += `<line x1="${apex[0]}" y1="${apex[1]}" x2="${basePts[i][0].toFixed(1)}" y2="${basePts[i][1].toFixed(1)}" stroke="${stroke}" stroke-width="1.6"/>`;
+        }
+        s += `<circle cx="${apex[0]}" cy="${apex[1]}" r="3.5" fill="${stroke}"/>`;
+        svgY.innerHTML = s;
+      }
+    }
+
+    function renderReferenceTable() {
+      const tbody = document.getElementById('reference-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = SHAPE_CATALOG.map((item) => `
+        <tr class="${item.id === appState.activeShape ? 'is-current-row' : ''}">
+          <td><strong>${item.num} · ${item.name}</strong></td>
+          <td class="num-col">${item.faces}</td>
+          <td class="num-col">${item.edges}</td>
+          <td class="num-col">${item.vertices}</td>
+          <td class="num-col">${item.foldAngleDeg}</td>
+          <td class="num-col">${item.netsCount}</td>
+          <td>${item.composition}</td>
+          <td><button type="button" class="btn btn-sm" onclick="loadShapeFromTable('${item.id}')">Load</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function renderShapeSelector() {
+      const grid = document.getElementById('shape-selector-grid');
+      if (!grid) return;
+      grid.innerHTML = SHAPE_CATALOG.map((item) => `
+        <button type="button" class="shape-btn ${item.id === appState.activeShape ? 'is-active' : ''}" onclick="selectShape('${item.id}')">
+          <span class="shape-num">${item.num}</span>
+          <span class="shape-btn-text">
+            <span class="shape-btn-name">${item.name}</span>
+            <span class="shape-btn-meta">${item.meta}</span>
+          </span>
+        </button>
+      `).join('');
+
+      const counter = document.getElementById('explored-counter');
+      if (counter) {
+        counter.textContent = `Explored: ${appState.exploredShapes.length} / ${SHAPE_CATALOG.length} Solids`;
+      }
+    }
+
+    // =========================================================================
+    // 8. HOISTED EVENT HANDLERS (FOR INLINE ONCLICK / ONINPUT)
+    // =========================================================================
+    function selectShape(shapeId) {
+      appState.activeShape = shapeId;
+      if (!appState.exploredShapes.includes(shapeId)) {
+        appState.exploredShapes.push(shapeId);
+      }
+      refreshAllUI();
+      scheduleSaveState();
+    }
+
+    function loadShapeFromTable(shapeId) {
+      selectShape(shapeId);
+      const stage = document.getElementById('three-stage');
+      if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function syncFoldFromSlider(val) {
+      appState.playing = false;
+      updatePlayButtonUI();
+      appState.foldPct = Math.max(0, Math.min(100, Number(val)));
+      const num = document.getElementById('fold-number');
+      if (num) num.value = appState.foldPct;
+      applyFoldAngle(appState.foldPct / 100);
+      updateFoldBadges();
+      scheduleSaveState();
+    }
+
+    function syncFoldFromNumber(val) {
+      appState.playing = false;
+      updatePlayButtonUI();
+      const clamped = Math.max(0, Math.min(100, Number(val) || 0));
+      appState.foldPct = clamped;
+      const slider = document.getElementById('fold-slider');
+      if (slider) slider.value = clamped;
+      applyFoldAngle(clamped / 100);
+      updateFoldBadges();
+      scheduleSaveState();
+    }
+
+    function snapFold(pct) {
+      appState.playing = false;
+      updatePlayButtonUI();
+      appState.foldPct = pct;
+      const slider = document.getElementById('fold-slider');
+      const num = document.getElementById('fold-number');
+      if (slider) slider.value = pct;
+      if (num) num.value = pct;
+      applyFoldAngle(pct / 100);
+      updateFoldBadges();
+      scheduleSaveState();
+    }
+
+    function togglePlayFold() {
+      appState.playing = !appState.playing;
+      if (appState.playing) {
+        if (appState.foldPct >= 99) appState.playDir = -1;
+        else if (appState.foldPct <= 1) appState.playDir = 1;
+      }
+      updatePlayButtonUI();
+    }
+
+    function setCameraView(viewName) {
+      appState.cameraView = viewName;
+      ['3d', 'iso', 'front', 'top', 'side'].forEach((k) => {
+        const b = document.getElementById(`cam-${k}`);
+        if (b) b.classList.remove('is-active');
+      });
+      const mapId = { perspective: 'cam-3d', isometric: 'cam-iso', front: 'cam-front', top: 'cam-top', side: 'cam-side' };
+      const activeBtn = document.getElementById(mapId[viewName]);
+      if (activeBtn) activeBtn.classList.add('is-active');
+
+      if (viewName === 'perspective') {
+        targetOrbit = { theta: 0.72, phi: 0.92, radius: 7.2, targetY: 0.7 };
+      } else if (viewName === 'isometric') {
+        // Exact cube corner isometric angle: 45 deg azimuth, arctan(sqrt(2)) ~ 54.74 deg polar
+        targetOrbit = { theta: Math.PI / 4, phi: Math.atan(Math.SQRT2), radius: 7.4, targetY: 0.7 };
+      } else if (viewName === 'front') {
+        targetOrbit = { theta: 0, phi: Math.PI / 2, radius: 7.4, targetY: 0.7 };
+      } else if (viewName === 'top') {
+        targetOrbit = { theta: 0, phi: 0.08, radius: 8.2, targetY: 0.0 };
+      } else if (viewName === 'side') {
+        targetOrbit = { theta: Math.PI / 2, phi: Math.PI / 2, radius: 7.4, targetY: 0.7 };
+      }
+    }
+
+    function zoomCamera(delta) {
+      targetOrbit = null;
+      orbitState.radius = Math.max(3.2, Math.min(18, orbitState.radius + delta));
+    }
+
+    function setRenderMode(mode) {
+      appState.renderMode = mode;
+      ['solid', 'glass', 'wire'].forEach((m) => {
+        const b = document.getElementById(`mode-${m}`);
+        if (b) b.classList.toggle('is-active', m === mode);
+      });
+      activeMaterials.forEach((mat) => {
+        mat.transparent = mode === 'glass';
+        mat.opacity = mode === 'glass' ? 0.52 : 1.0;
+        mat.needsUpdate = true;
+      });
+      if (rootGroup) {
+        rootGroup.traverse((obj) => {
+          if (obj.isMesh && obj.geometry && obj.geometry.type === 'ShapeGeometry') {
+            obj.visible = mode !== 'wire';
+          }
+        });
+      }
+    }
+
+    function toggleAutoRotate() {
+      appState.autoRotate = !appState.autoRotate;
+      const b = document.getElementById('btn-autorotate');
+      if (b) b.classList.toggle('is-active', appState.autoRotate);
+    }
+
+    function toggleGroundGrid() {
+      appState.showGrid = !appState.showGrid;
+      if (gridHelper) gridHelper.visible = appState.showGrid;
+      const b = document.getElementById('btn-grid');
+      if (b) b.classList.toggle('is-active', appState.showGrid);
+    }
+
+    function setCubeTab(tab) {
+      appState.cubeTab = tab;
+      appState.cubeNetId = tab === 'all11' ? 'c1' : 'p1';
+      refreshAllUI();
+      scheduleSaveState();
+    }
+
+    function selectCubeNet(id) {
+      appState.cubeNetId = id;
+      refreshAllUI();
+      scheduleSaveState();
+    }
+
+    function selectTetraNet(id) {
+      appState.tetraNetId = id;
+      refreshAllUI();
+      scheduleSaveState();
+    }
+
+    function selectOctaNet(id) {
+      appState.octaNetId = id;
+      refreshAllUI();
+      scheduleSaveState();
+    }
+
+    function setCuboidPreset(l, w, h) {
+      appState.cuboidL = l;
+      appState.cuboidW = w;
+      appState.cuboidH = h;
+      refreshAllUI();
+      scheduleSaveState();
+    }
+
+    function updateCuboidDim(axis, val) {
+      const v = Number(val);
+      if (axis === 'L') appState.cuboidL = v;
+      if (axis === 'W') appState.cuboidW = v;
+      if (axis === 'H') appState.cuboidH = v;
+      rebuildActive3DModel();
+      renderBlueprintSVG();
+      renderDynamicParams();
+      scheduleSaveState();
+    }
+
+    function toggleCuboidPath() {
+      appState.cuboidShowPath = !appState.cuboidShowPath;
+      rebuildActive3DModel();
+      renderBlueprintSVG();
+      renderDynamicParams();
+      scheduleSaveState();
+    }
+
+    function setCuboidUnfolding(idx) {
+      appState.cuboidUnfolding = idx;
+      rebuildActive3DModel();
+      renderBlueprintSVG();
+      renderDynamicParams();
+      scheduleSaveState();
+    }
+
+    function updatePyramidDim(axis, val) {
+      if (axis === 'b') appState.pyramidBase = Number(val);
+      if (axis === 'h') appState.pyramidHeight = Number(val);
+      rebuildActive3DModel();
+      renderDynamicParams();
+    }
+
+    function setEquilateralPyramid() {
+      appState.pyramidHeight = appState.pyramidBase / Math.SQRT2;
+      rebuildActive3DModel();
+      renderDynamicParams();
+    }
+
+    function updatePrismDim(axis, val) {
+      if (axis === 's') appState.prismSide = Number(val);
+      if (axis === 'l') appState.prismLen = Number(val);
+      rebuildActive3DModel();
+      renderDynamicParams();
+    }
+
+    function updateCylDim(axis, val) {
+      if (axis === 'r') appState.cylRadius = Number(val);
+      if (axis === 'h') appState.cylHeight = Number(val);
+      rebuildActive3DModel();
+      renderBlueprintSVG();
+      renderDynamicParams();
+    }
+
+    function updateConeDim(axis, val) {
+      if (axis === 'r') {
+        appState.coneRadius = Number(val);
+        if (appState.coneSlant <= appState.coneRadius + 0.25) {
+          appState.coneSlant = appState.coneRadius + 0.3;
+        }
+      }
+      if (axis === 'l') {
+        appState.coneSlant = Math.max(Number(val), appState.coneRadius + 0.25);
+      }
+      rebuildActive3DModel();
+      renderBlueprintSVG();
+      renderDynamicParams();
+    }
+
+    function updateSphereGores(val) {
+      appState.sphereGores = Number(val);
+      rebuildActive3DModel();
+      renderBlueprintSVG();
+      renderDynamicParams();
+    }
+
+    function setSphereMode(mode) {
+      appState.sphereMode = mode;
+      rebuildActive3DModel();
+      renderBlueprintSVG();
+      renderDynamicParams();
+    }
+
+    function syncNgonFromSlider(val) {
+      appState.ngonSides = Math.max(3, Math.min(12, Number(val)));
+      const num = document.getElementById('ngon-number');
+      if (num) num.value = appState.ngonSides;
+      renderNgonSection();
+      scheduleSaveState();
+    }
+
+    function syncNgonFromNumber(val) {
+      const n = Math.max(3, Math.min(12, Math.round(Number(val) || 3)));
+      appState.ngonSides = n;
+      const sl = document.getElementById('ngon-slider');
+      if (sl) sl.value = n;
+      renderNgonSection();
+      scheduleSaveState();
+    }
+
+    function setNgonSides(n) {
+      appState.ngonSides = n;
+      const sl = document.getElementById('ngon-slider');
+      const num = document.getElementById('ngon-number');
+      if (sl) sl.value = n;
+      if (num) num.value = n;
+      renderNgonSection();
+      scheduleSaveState();
+    }
+
+    function refreshAllUI() {
+      renderShapeSelector();
+      rebuildActive3DModel();
+      renderBlueprintSVG();
+      renderVariantGallery();
+      renderDynamicParams();
+      updateTopologyReadouts();
+      updateFoldBadges();
+      renderProfileCards();
+      renderReferenceTable();
+    }
+
+    // =========================================================================
+    // 9. INITIALIZATION & GEMINI NOTEBOOK SHIM LIFECYCLE
+    // =========================================================================
+    async function initApp() {
+      if (window.notebookAppApi) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (saved.activeShape) appState.activeShape = saved.activeShape;
+            if (typeof saved.foldPct === 'number') appState.foldPct = saved.foldPct;
+            if (saved.cubeNetId) appState.cubeNetId = saved.cubeNetId;
+            if (saved.cubeTab) appState.cubeTab = saved.cubeTab;
+            if (saved.tetraNetId) appState.tetraNetId = saved.tetraNetId;
+            if (saved.octaNetId) appState.octaNetId = saved.octaNetId;
+            if (typeof saved.cuboidL === 'number') appState.cuboidL = saved.cuboidL;
+            if (typeof saved.cuboidW === 'number') appState.cuboidW = saved.cuboidW;
+            if (typeof saved.cuboidH === 'number') appState.cuboidH = saved.cuboidH;
+            if (typeof saved.cuboidShowPath === 'boolean') appState.cuboidShowPath = saved.cuboidShowPath;
+            if (typeof saved.cuboidUnfolding === 'number') appState.cuboidUnfolding = saved.cuboidUnfolding;
+            if (typeof saved.ngonSides === 'number') appState.ngonSides = saved.ngonSides;
+            if (Array.isArray(saved.exploredShapes)) appState.exploredShapes = saved.exploredShapes;
+          }
+        } catch (err) {
+          // Continue with defaults if state load fails
+        }
+      }
+
+      const foldSlider = document.getElementById('fold-slider');
+      const foldNum = document.getElementById('fold-number');
+      if (foldSlider) foldSlider.value = appState.foldPct;
+      if (foldNum) foldNum.value = appState.foldPct;
+
+      const ngonSlider = document.getElementById('ngon-slider');
+      const ngonNum = document.getElementById('ngon-number');
+      if (ngonSlider) ngonSlider.value = appState.ngonSides;
+      if (ngonNum) ngonNum.value = appState.ngonSides;
+
+      initThree();
+      refreshAllUI();
+      renderNgonSection();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
